@@ -5,9 +5,23 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const base = process.env.BUKHARI_BASE_URL || "http://127.0.0.1:4322";
-const output = resolve(".runtime/visual-qa/bukhari");
+const output = resolve(
+  process.env.BUKHARI_VISUAL_OUTPUT || ".runtime/visual-qa/bukhari",
+);
 const source = JSON.parse(
   await readFile(".runtime/bukhari-reader.json", "utf8"),
+);
+const groups = new Map();
+for (const record of source.records) {
+  if (!groups.has(record.bookSection)) groups.set(record.bookSection, []);
+  groups.get(record.bookSection).push(record);
+}
+const sectionLinks = [...groups.keys()].map(
+  (section) => `/works/sahih-al-bukhari/${section}/`,
+);
+const disclosures = source.records.reduce(
+  (total, record) => total + record.uncertainties.length,
+  0,
 );
 await mkdir(output, { recursive: true });
 const server = process.env.BUKHARI_BASE_URL
@@ -61,7 +75,7 @@ try {
     activePage = page;
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    async function geometry(label) {
+    async function geometry(label, capture = true) {
       const issues = await page.evaluate(() => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth + 1)
@@ -86,7 +100,8 @@ try {
         }
         return problems;
       });
-      await page.screenshot({ path: `${output}/${width}-${label}.png` });
+      if (capture)
+        await page.screenshot({ path: `${output}/${width}-${label}.png` });
       assert.deepEqual(issues, [], `${width}: ${label}`);
     }
     for (const [path, label] of [
@@ -103,13 +118,26 @@ try {
       );
       if (label !== "overview")
         assert((await page.locator('a[href="/works/al-isabah/"]').count()) > 0);
+      if (label === "overview") {
+        assert.deepEqual(
+          await page
+            .getByRole("navigation", {
+              name: "Sahih al-Bukhari reading sections",
+            })
+            .getByRole("link")
+            .evaluateAll((links) =>
+              links.map((link) => link.getAttribute("href")),
+            ),
+          sectionLinks,
+        );
+      }
       await geometry(label);
     }
-    for (const section of ["opening", "faith"]) {
-      const records = source.records.filter(
-        (record) => record.bookSection === section,
-      );
-      await page.goto(`${base}/works/sahih-al-bukhari/${section}/`);
+    for (const [index, [section, records]] of [...groups.entries()].entries()) {
+      const path = sectionLinks[index];
+      const capture = index === 0 || index === groups.size - 1;
+      const response = await page.goto(base + path);
+      assert.equal(response.status(), 200);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(
         await page.locator(".bukhari-record").count(),
@@ -120,6 +148,7 @@ try {
         .evaluateAll((elements) =>
           elements.map((el) => ({
             id: el.id,
+            graph: Boolean(el.querySelector(".bukhari-source-graph")),
             english: el.querySelector(".bukhari-english > p:last-child")
               .textContent,
             arabic: el.querySelector(".bukhari-arabic > p:last-child")
@@ -135,47 +164,83 @@ try {
         rendered,
         records.map((record) => ({
           id: record.sourceUnitId,
+          graph: Boolean(record.isnad),
           english: record.english,
           arabic: record.arabic,
           notes: record.uncertainties.map((note) => note.summary),
         })),
       );
+      await page.locator(".bukhari-sections summary").click();
+      const sectionNav = page.getByRole("navigation", {
+        name: "Reading sections",
+        exact: true,
+      });
       assert.equal(
-        await page
-          .locator('.bukhari-section-nav [aria-current="page"]')
-          .count(),
-        1,
+        await sectionNav.locator('[aria-current="page"]').getAttribute("href"),
+        path,
       );
-      await geometry(section);
-      const firstReport = records.find(
+      assert.deepEqual(
+        await sectionNav
+          .getByRole("link")
+          .evaluateAll((links) =>
+            links.map((link) => link.getAttribute("href")),
+          ),
+        sectionLinks,
+      );
+      const adjacent = [
+        sectionLinks[index - 1],
+        sectionLinks[index + 1],
+      ].filter(Boolean);
+      assert.deepEqual(
+        await page
+          .getByRole("navigation", { name: "Continue reading" })
+          .getByRole("link")
+          .evaluateAll((links) =>
+            links.map((link) => link.getAttribute("href")),
+          ),
+        [...adjacent, "#top"],
+      );
+      await geometry(`${section}-navigation`, capture);
+      await page.locator(".bukhari-sections summary").click();
+      const reports = records.filter(
         (record) => record.printedHadithNumber !== null,
       );
-      await page.locator(".bukhari-jump summary").click();
-      await page
-        .getByRole("link", {
-          name: `Hadith ${firstReport.printedHadithNumber}`,
-          exact: true,
-        })
-        .first()
-        .click();
-      assert.equal(new URL(page.url()).hash, `#${firstReport.sourceUnitId}`);
-      await page.reload();
-      await page.evaluate(() => document.fonts.ready);
-      const target = page.locator(`#${firstReport.sourceUnitId}`);
-      // Native hash/scroll restoration can finish after the load event. Assert
-      // the settled user-visible outcome, rather than sampling that race.
-      await page.waitForFunction(
-        (id) => {
-          const y = document.getElementById(id).getBoundingClientRect().top;
-          return y >= 0 && y < innerHeight;
-        },
-        firstReport.sourceUnitId,
-        { timeout: 5000 },
-      );
-      const details = target.locator("details");
-      await details.locator("summary").click();
-      assert(await details.evaluate((el) => el.open));
-      await geometry(`${section}-expanded`);
+      const jump = page.locator(".bukhari-jump");
+      assert.equal(await jump.count(), Number(reports.length > 0));
+      if (reports.length > 0) {
+        await jump.locator("summary").click();
+        assert.deepEqual(
+          await jump.getByRole("link").evaluateAll((links) =>
+            links.map((link) => ({
+              href: link.getAttribute("href"),
+              label: link.textContent,
+            })),
+          ),
+          reports.map((record) => ({
+            href: `#${record.sourceUnitId}`,
+            label: `Hadith ${record.printedHadithNumber}`,
+          })),
+        );
+        const firstReport = reports[0];
+        await jump.getByRole("link").first().click();
+        assert.equal(new URL(page.url()).hash, `#${firstReport.sourceUnitId}`);
+        await page.reload();
+        await page.evaluate(() => document.fonts.ready);
+        const target = page.locator(`#${firstReport.sourceUnitId}`);
+        // Native scroll restoration can settle after the load event.
+        await page.waitForFunction(
+          (id) => {
+            const y = document.getElementById(id).getBoundingClientRect().top;
+            return y >= 0 && y < innerHeight;
+          },
+          firstReport.sourceUnitId,
+          { timeout: 5000 },
+        );
+        const details = target.locator("details");
+        await details.locator("summary").click();
+        assert(await details.evaluate((el) => el.open));
+        await geometry(`${section}-expanded`, capture);
+      }
       const last = records.at(-1);
       await page.goto(
         `${base}/works/sahih-al-bukhari/${section}/#${last.sourceUnitId}`,
@@ -189,15 +254,15 @@ try {
         last.sourceUnitId,
         { timeout: 5000 },
       );
-      await geometry(`${section}-last-record`);
+      await geometry(`${section}-last-record`, capture);
     }
     assert.deepEqual(errors, [], "Browser runtime errors");
     results.push({
       width,
       height,
-      pages: 5,
+      pages: 3 + groups.size,
       textParity: true,
-      disclosures: 49,
+      disclosures,
       stableLinks: true,
       geometry: "passed",
     });
@@ -213,7 +278,7 @@ try {
     ),
   );
   console.log(
-    "Bukhari presentation passed: 5 pages at 3 viewports, all 110 records and 49 disclosures preserved.",
+    `Bukhari presentation passed: ${3 + groups.size} pages at 3 viewports, all ${source.records.length} records and ${disclosures} disclosures preserved.`,
   );
 } catch (error) {
   if (activePage && !activePage.isClosed()) {
