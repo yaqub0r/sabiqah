@@ -3,19 +3,19 @@ import verifiedRelease from "../../../../.runtime/bukhari-reader.json";
 export interface BukhariRecord {
   sourceUnitId: string;
   sourceOrdinal: number;
-  bookSection: "opening" | "faith";
+  bookSection: string;
   printedHadithNumber: number | null;
   kind: string;
   arabic: string;
   english: string;
   humanReview: "unreviewed";
-  segments: { start: number; end: number; kind: string; arabic: string }[];
+  segments?: { start: number; end: number; kind: string; arabic: string }[];
   uncertainties: {
     category: string;
-    reportId: string | null;
+    reportId?: string | null;
     summary: string;
   }[];
-  isnad: {
+  isnad?: {
     status: string;
     note: string;
     nodes: {
@@ -60,7 +60,9 @@ export const bukhari = verifiedRelease as {
   manifest: {
     releaseId: string;
     repositoryCommit: string;
+    reviewCounts: { "human-reviewed": number; unreviewed: number };
     proposal: {
+      scope: { completeWork: boolean; numberedReportCount: number };
       rights: {
         attribution: string;
         arabicBasis: string;
@@ -72,7 +74,39 @@ export const bukhari = verifiedRelease as {
   };
 };
 
-export const bukhariSections = [
-  { id: "opening", title: "Beginning of Revelation", range: "Reports 1–7" },
-  { id: "faith", title: "Book of Faith", range: "Reports 8–58" },
-] as const;
+type BukhariSection = {
+  id: string;
+  title: string;
+  records: BukhariRecord[];
+};
+
+function sectionTitle(record: BukhariRecord) {
+  if (record.bookSection === "opening") return "Beginning of Revelation";
+  if (record.bookSection === "faith") return "Book of Faith";
+  if (record.kind === "heading") {
+    const heading = record.english.trim();
+    const text = heading.replace(/^\(?\s*\d+(?:\.\s*|\s+)/, "");
+    const unwrapped = heading.startsWith("(")
+      ? text.replace(/\)\.?$/, "")
+      : text;
+    const title = unwrapped.replace(/\.$/, "").trim();
+    if (title) return title;
+  }
+  return record.bookSection.replace("source-division-", "Source division ");
+}
+
+const sections = new Map<string, BukhariSection>();
+for (const record of bukhari.records) {
+  let section = sections.get(record.bookSection);
+  if (!section) {
+    section = {
+      id: record.bookSection,
+      title: sectionTitle(record),
+      records: [],
+    };
+    sections.set(record.bookSection, section);
+  }
+  section.records.push(record);
+}
+
+export const bukhariSections = [...sections.values()];

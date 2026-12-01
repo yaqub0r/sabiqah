@@ -1,6 +1,8 @@
 ---
 import { bukhari } from "../lib/bukhari";
 const { rights, sourceAuthority } = bukhari.manifest.proposal;
+const { "human-reviewed": reviewed, unreviewed } = bukhari.manifest.reviewCounts;
+const hasGraphs = bukhari.records.some(record => record.isnad);
 ---
 
 <details class="bukhari-evidence bukhari-release-notice">
@@ -13,6 +15,8 @@ const { rights, sourceAuthority } = bukhari.manifest.proposal;
   <ul>{sourceAuthority.limitations.map(limitation => <li>{limitation}</li>)}</ul>
   <h3>Excluded material</h3>
   <ul>{rights.excludedMaterial.map(material => <li>{material}</li>)}</ul>
-  <p>Presentation changes: Sabiqah arranges the unchanged released text into bilingual reading sections and expandable source details. It does not revise translations, assign scholarly approval, or change the release class.</p>
+  <p>Sabiqah presents the released text in bilingual reading sections with expandable source details.</p>
+  {hasGraphs && <p>Transmission paths describe the structure of the printed text. Chain authentication is outside the scope of the release.</p>}
+  <p>Human scholarly review covers {reviewed} of {reviewed + unreviewed} records.</p>
   <p>Release: <a href={bukhari.releaseUrl}>{bukhari.manifest.releaseId}</a>. <a href={`https://github.com/yaqub0r/sahih-al-bukhari/tree/${bukhari.manifest.repositoryCommit}`}>View the pinned book repository</a>.</p>
 </details>

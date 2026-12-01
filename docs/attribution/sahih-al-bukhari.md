@@ -1,23 +1,18 @@
 # Sahih al-Bukhari working release
 
-Issue: [#166](https://github.com/yaqub0r/sabiqah/issues/166).
-
-Sabiqah consumes `bukhari-opening-faith-working-1` from the immutable
-[upstream release](https://github.com/yaqub0r/sahih-al-bukhari/releases/tag/public-working-969117cec0806973024e5cfad03583107db537de).
-The reviewed pin and byte-preserved upstream manifest are under `evidence/releases/`.
+The reader uses the immutable release [bukhari-through-two-eids-working-5](https://github.com/yaqub0r/sahih-al-bukhari/releases/tag/public-working-430db3398b7aeb232eff3fd3eecd515d2718547c).
+The reviewed pin and exact upstream manifest are under evidence/releases/.
 The archive SHA-256 is
-`27e731febdbc3c38d4c828096644ce1997b4c01515241456b58d5941c95748ca`.
-Do not reformat the byte-preserved manifest; its raw digest is part of the pin.
+`e9651034dc851b75244f2b3832a134e7c56d7131496719b3917f8d251d2708bf`.
+The pin verifies the manifest's raw bytes, including line endings.
 
 ## Material rights matrix
 
-The scope is exactly 110 records: Beginning of Revelation and Book of Faith,
-numbered reports 1–58, all intervening headings/comments, and 49 disclosures.
-All records are human-unreviewed. This is an eligible public working edition;
-canonical promotion is unused. Review date: 2026-11-11. Source-specific external
-publication authority is the upstream owner's
-[recorded decision](https://github.com/yaqub0r/sahih-al-bukhari/blob/969117cec0806973024e5cfad03583107db537de/docs/decisions/bukhari-working-release-1.md).
-Sabiqah preserves that scoped decision and its limitations; it does not expand it.
+The cumulative release contains 1,669 records across 19 source divisions through
+The Book of the Two Eids. It includes 946 numbered report occurrences and 489
+uncertainty disclosures. Human scholarly review covers 0 of 1,669 records.
+The owner authorized the exact public working release in the
+[canonical approval](https://github.com/yaqub0r/sahih-al-bukhari/blob/430db3398b7aeb232eff3fd3eecd515d2718547c/release/approvals/bukhari-through-two-eids-working-5.json).
 
 | Material                                                                           | Creator / role                                                        | Basis and classification                                                                                                                   | Obligations and limits                                                                                                                                         |
 | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,15 +39,16 @@ notice remains visible and is not represented as commercial permission.
 Neither is replaced by Sabiqah's software/content licenses.
 
 Sabiqah renders unchanged text into bilingual sections and expandable source
-details. Ordered transmission paths describe textual order, not historical
-contact or hadith authentication. Every source uncertainty remains visible.
+details. Every released uncertainty remains visible. During rollback to the
+first working release, the reader also displays its ordered transmission paths.
 
 ## Reproducible ingestion and rollback
 
 `pnpm build` and `pnpm dev` run `pnpm ingest:bukhari` first. Python 3.11+ and
 the standard library verify the exact archive, safe five-member inventory,
-closure, manifest, proposal, pinned closed record schema, Arabic spans, ordered
-path references, source identities, report coverage, review totals and disclosures.
+closure, manifest, proposal, pinned closed record schema, Arabic checksums,
+ordered source identities, printed report occurrences, review totals and disclosures.
+In the graph-rich first release, ingestion also verifies Arabic spans and path order.
 The downloaded archive and generated reader data stay in ignored `.runtime/`;
 upstream HTML is verified but never executed or served. Astro emits static pages.
 No R2 pointer, D1 schema, review ledger or Al-Isabah adapter changes.
