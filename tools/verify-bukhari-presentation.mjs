@@ -132,6 +132,12 @@ try {
         );
       }
       await geometry(label);
+      if (label === "overview") {
+        const notice = page.locator(".bukhari-release-notice");
+        await notice.locator("summary").click();
+        assert(await notice.evaluate((element) => element.open));
+        await geometry("release-details");
+      }
     }
     for (const [index, [section, records]] of [...groups.entries()].entries()) {
       const path = sectionLinks[index];
@@ -139,6 +145,11 @@ try {
       const response = await page.goto(base + path);
       assert.equal(response.status(), 200);
       await page.evaluate(() => document.fonts.ready);
+      assert.doesNotMatch(
+        await page.getByRole("heading", { level: 1 }).textContent(),
+        /^\s*\(?\s*\d+(?:\.|\s)/,
+        "Section navigation title includes a source numbering prefix",
+      );
       assert.equal(
         await page.locator(".bukhari-record").count(),
         records.length,
@@ -205,6 +216,21 @@ try {
       const reports = records.filter(
         (record) => record.printedHadithNumber !== null,
       );
+      const expectedJumps = reports.map((record) => {
+        const number = record.printedHadithNumber;
+        const matches = reports.filter(
+          (other) => other.printedHadithNumber === number,
+        );
+        const occurrence = matches.indexOf(record) + 1;
+        return {
+          href: `#${record.sourceUnitId}`,
+          label:
+            matches.length === 1
+              ? `Hadith ${number}`
+              : `Hadith ${number} (${occurrence} of ${matches.length})`,
+          repeated: matches.length > 1,
+        };
+      });
       const jump = page.locator(".bukhari-jump");
       assert.equal(await jump.count(), Number(reports.length > 0));
       if (reports.length > 0) {
@@ -216,11 +242,18 @@ try {
               label: link.textContent,
             })),
           ),
-          reports.map((record) => ({
-            href: `#${record.sourceUnitId}`,
-            label: `Hadith ${record.printedHadithNumber}`,
-          })),
+          expectedJumps.map(({ href, label }) => ({ href, label })),
         );
+        const repeatedJumps = expectedJumps.filter((link) => link.repeated);
+        if (repeatedJumps.length) {
+          await geometry(`${section}-repeated-numbers`);
+        }
+        for (const { label, href } of repeatedJumps) {
+          const link = jump.getByRole("link", { name: label, exact: true });
+          assert.equal(await link.count(), 1);
+          await link.click();
+          assert.equal(new URL(page.url()).hash, href);
+        }
         const firstReport = reports[0];
         await jump.getByRole("link").first().click();
         assert.equal(new URL(page.url()).hash, `#${firstReport.sourceUnitId}`);

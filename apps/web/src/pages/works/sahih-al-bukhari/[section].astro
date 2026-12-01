@@ -10,7 +10,20 @@ export function getStaticPaths() {
   }));
 }
 const { section, previous, next } = Astro.props;
-const reports = section.records.filter(record => record.printedHadithNumber !== null);
+const reports = section.records.flatMap(({ printedHadithNumber, sourceUnitId }) =>
+  printedHadithNumber === null ? [] : [{ number: printedHadithNumber, sourceUnitId }],
+);
+const reportTotals = new Map<number, number>();
+for (const { number } of reports) {
+  reportTotals.set(number, (reportTotals.get(number) ?? 0) + 1);
+}
+const occurrences = new Map<number, number>();
+const reportLinks = reports.map(({ number, sourceUnitId }) => {
+  const total = reportTotals.get(number)!;
+  const occurrence = (occurrences.get(number) ?? 0) + 1;
+  occurrences.set(number, occurrence);
+  return { sourceUnitId, label: `Hadith ${number}${total > 1 ? ` (${occurrence} of ${total})` : ""}` };
+});
 ---
 
 <BaseLayout title={`${section.title} · Sahih al-Bukhari`}>
@@ -21,9 +34,9 @@ const reports = section.records.filter(record => record.printedHadithNumber !== 
       <summary>Reading sections</summary>
       <nav class="bukhari-section-nav" aria-label="Reading sections">{bukhariSections.map(item => <a href={`/works/sahih-al-bukhari/${item.id}/`} aria-current={item.id === section.id ? "page" : undefined}>{item.title}</a>)}</nav>
     </details>
-    {reports.length > 0 && <details class="bukhari-evidence bukhari-jump">
+    {reportLinks.length > 0 && <details class="bukhari-evidence bukhari-jump">
       <summary>Jump to a numbered report</summary>
-      <nav aria-label="Numbered reports" class="bukhari-report-links">{reports.map(record => <a href={`#${record.sourceUnitId}`}>Hadith {record.printedHadithNumber}</a>)}</nav>
+      <nav aria-label="Numbered reports" class="bukhari-report-links">{reportLinks.map(link => <a href={`#${link.sourceUnitId}`}>{link.label}</a>)}</nav>
     </details>}
     <div class="bukhari-records">{section.records.map(record => <BukhariRecord record={record} />)}</div>
     <nav class="bukhari-section-nav" aria-label="Continue reading">

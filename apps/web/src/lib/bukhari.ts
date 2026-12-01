@@ -85,8 +85,11 @@ function sectionTitle(record: BukhariRecord) {
   if (record.bookSection === "faith") return "Book of Faith";
   if (record.kind === "heading") {
     const heading = record.english.trim();
-    const text = heading.replace(/^\(?\s*\d+\.\s*/, "").replace(/\.$/, "");
-    const title = heading.startsWith("(") ? text.replace(/\)$/, "") : text;
+    const text = heading.replace(/^\(?\s*\d+(?:\.\s*|\s+)/, "");
+    const unwrapped = heading.startsWith("(")
+      ? text.replace(/\)\.?$/, "")
+      : text;
+    const title = unwrapped.replace(/\.$/, "").trim();
     if (title) return title;
   }
   return record.bookSection.replace("source-division-", "Source division ");
