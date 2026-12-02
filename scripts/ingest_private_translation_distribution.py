@@ -26,6 +26,8 @@ REVIEW = {
     "englishAccuracy": "machine-reviewed",
     "human": "unreviewed",
 }
+SCRIPT_DIRECTIONS = {"arab": "rtl", "hebr": "rtl", "thaa": "rtl", "cyrl": "ltr", "latn": "ltr"}
+LANGUAGE_DIRECTIONS = {"ar": "rtl", "dv": "rtl", "en": "ltr", "fa": "rtl", "he": "rtl", "ur": "rtl"}
 
 
 def require(condition, message):
@@ -183,10 +185,19 @@ def read_package(package, original_source=None):
     return {"format": "sabiqah-private-reader-v1", "intake": receipt, "units": units}
 
 
+def reading_direction(tag):
+    language, _, rest = tag.partition("-")
+    script = rest.partition("-")[0]
+    if len(script) == 4 and script.isalpha():
+        return SCRIPT_DIRECTIONS.get(script, "auto")
+    return LANGUAGE_DIRECTIONS.get(language, "auto")
+
+
 def render_reader(reader):
     intake = reader["intake"]
     title = escape(intake["title"])
     language = intake["sourceLanguage"]
+    direction = reading_direction(language)
     sections = []
     for unit in reader["units"]:
         source = escape(unit["source"])
@@ -198,8 +209,8 @@ def render_reader(reader):
         sections.append(f"""
 <section id="{unit["id"]}" aria-label="Unit {unit["ordinal"]}">
   <div class="pair">
-    <div class="text" lang="{language}" dir="auto">{source}</div>
-    <div class="text" lang="en" dir="auto">{english}</div>
+    <div class="text" lang="{language}" dir="{direction}">{source}</div>
+    <div class="text" lang="en" dir="ltr">{english}</div>
   </div>
   {notes}
 </section>""")

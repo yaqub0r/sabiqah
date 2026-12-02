@@ -33,7 +33,7 @@ class PrivateTranslationIntakeTest(unittest.TestCase):
                 "sourceStart": start,
                 "sourceEnd": len(self.source),
                 "source": text,
-                "english": "Sample <script>untrusted()</script> text.",
+                "english": "العربية — Sample <script>untrusted()</script> text.",
                 "uncertainties": ["Hypothetical <image> reading."] if ordinal == 2 else [],
                 "review": dict(REVIEW),
             })
@@ -181,13 +181,21 @@ class PrivateTranslationIntakeTest(unittest.TestCase):
     def test_reader_renders_untrusted_text_inertly(self):
         rendered = render_reader(read_package(self.package)).decode()
         self.assertIn("<title>Test and &lt;example&gt; | Sabiqah</title>", rendered)
-        self.assertIn('lang="ar" dir="auto"', rendered)
-        self.assertIn('lang="en" dir="auto"', rendered)
-        self.assertIn("&lt;script&gt;untrusted()&lt;/script&gt;", rendered)
+        self.assertIn('lang="ar" dir="rtl"', rendered)
+        self.assertIn('lang="en" dir="ltr"', rendered)
+        self.assertIn("العربية — Sample &lt;script&gt;untrusted()&lt;/script&gt;", rendered)
         self.assertIn("Hypothetical &lt;image&gt; reading.", rendered)
         self.assertNotIn("<script>", rendered)
         self.assertNotIn("<image>", rendered)
         self.assertLess(rendered.index('id="unit-000001"'), rendered.index('id="unit-000002"'))
+
+    def test_reader_honors_known_source_directions_and_keeps_auto_fallback(self):
+        directions = {"ar": "rtl", "az-arab": "rtl", "ar-latn": "ltr", "fil-ph": "auto"}
+        for language, direction in directions.items():
+            with self.subTest(language=language):
+                self.write_package(sourceLanguage=language)
+                rendered = render_reader(read_package(self.package)).decode()
+                self.assertIn(f'lang="{language}" dir="{direction}"', rendered)
 
 
 if __name__ == "__main__":
