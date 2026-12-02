@@ -75,7 +75,8 @@ def utf8_text(value, label, *, allow_blank=False):
 def is_direct(path, kind):
     info = path.lstat()
     reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    return not reparse and kind(info.st_mode)
+    hard_linked = stat.S_ISREG(info.st_mode) and info.st_nlink != 1
+    return not reparse and not hard_linked and kind(info.st_mode)
 
 
 def read_package(package, original_source=None):
@@ -119,10 +120,13 @@ def read_package(package, original_source=None):
 
     original = contents["source.txt"]
     if original_source is not None:
+        require(original_source.is_file(), "Expected the supplied original to be a regular file")
         require(original_source.read_bytes() == original,
                 "Package source differs from the supplied original")
+    raw_units = contents["units.jsonl"]
+    require(raw_units.endswith(b"\n"), "Unit stream must end with LF")
     # Split only on LF so unicode separators and escaped text are preserved.
-    lines = contents["units.jsonl"].removesuffix(b"\n").split(b"\n")
+    lines = raw_units[:-1].split(b"\n")
     require(len(lines) == manifest["unitCount"], "Unit count mismatch")
 
     units = []

@@ -31,8 +31,8 @@ only to loopback, serves a single read-only page, and stops with Ctrl+C.
 The package is a directory with exactly three regular files. `source.txt` holds
 the supplied UTF-8 text, with its original bytes and line endings.
 `manifest.json` and `units.jsonl` use UTF-8 without a byte order mark.
-`units.jsonl` contains one JSON object per line in source order. The directory
-and its three direct members must have no links.
+`units.jsonl` contains one JSON object per line in source order and ends with LF.
+The directory and its three direct members must have no links.
 
 The manifest has the following required keys.
 

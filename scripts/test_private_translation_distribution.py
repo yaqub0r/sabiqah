@@ -41,9 +41,12 @@ class PrivateTranslationIntakeTest(unittest.TestCase):
         (self.package / "source.txt").write_bytes(self.source)
         self.write_package()
 
-    def write_package(self, **overrides):
+    def write_package(self, *, terminate_units=True, **overrides):
         units_file = self.package / "units.jsonl"
-        units_file.write_bytes("".join(json.dumps(row) + "\n" for row in self.rows).encode("utf-8"))
+        units = "\n".join(json.dumps(row) for row in self.rows)
+        if terminate_units:
+            units += "\n"
+        units_file.write_bytes(units.encode("utf-8"))
         files = {}
         for filename in ("source.txt", "units.jsonl"):
             data = (self.package / filename).read_bytes()
@@ -115,6 +118,13 @@ class PrivateTranslationIntakeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expected a regular file"):
             read_package(self.package)
 
+    def test_rejects_hard_linked_content(self):
+        source_file = self.package / "source.txt"
+        source_file.unlink()
+        source_file.hardlink_to(self.original_path)
+        with self.assertRaisesRegex(ValueError, "expected a regular file"):
+            read_package(self.package)
+
     def test_rejects_duplicate_json_keys(self):
         manifest = self.package / "manifest.json"
         manifest.write_bytes(manifest.read_bytes().replace(b"{", b'{"visibility":"public",', 1))
@@ -148,6 +158,11 @@ class PrivateTranslationIntakeTest(unittest.TestCase):
         self.rows = original_rows[:1]
         self.write_package()
         with self.assertRaisesRegex(ValueError, "coverage is incomplete"):
+            read_package(self.package)
+
+    def test_rejects_unterminated_unit_stream(self):
+        self.write_package(terminate_units=False)
+        with self.assertRaisesRegex(ValueError, "Unit stream must end with LF"):
             read_package(self.package)
 
     def test_cli_receipt_and_reader_projection(self):
