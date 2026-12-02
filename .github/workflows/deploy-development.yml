@@ -89,12 +89,20 @@ jobs:
             --endpoint-url "${endpoint}" --no-cli-pager --no-progress --only-show-errors
           active_prefix="$(python3 scripts/resolve_al_isabah_distribution.py .runtime/current.json)"
           corpus_uri="${bucket_uri}/${active_prefix}/"
-          aws s3 cp \
-            "${corpus_uri}" \
-            .runtime/al-isabah-public-corpus \
-            --recursive \
-            --endpoint-url "${endpoint}" \
-            --no-cli-pager --no-progress --only-show-errors
+          # Reuse files already downloaded from this pinned corpus after a transient error.
+          for attempt in 1 2 3; do
+            if aws s3 sync \
+              "${corpus_uri}" \
+              .runtime/al-isabah-public-corpus \
+              --endpoint-url "${endpoint}" --no-cli-pager --no-progress --only-show-errors; then
+              break
+            fi
+            if [[ "${attempt}" == 3 ]]; then
+              echo "::error::Could not download the active public corpus after ${attempt} attempts."
+              exit 1
+            fi
+            sleep "$((attempt * 10))"
+          done
           python3 scripts/validate_public_corpus.py .runtime/al-isabah-public-corpus
           REVIEW_CORPUS_PATH=.runtime/al-isabah-public-corpus \
             pnpm test -- packages/release-model/tests/generatedReviewCorpus.test.ts
