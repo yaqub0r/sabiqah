@@ -13,6 +13,7 @@ on:
       - "scripts/validate_public_corpus.py"
       - "scripts/*al_isabah_distribution.py"
       - "scripts/*bukhari_distribution.py"
+      - "scripts/*private_translation_distribution.py"
       - "evidence/releases/**"
       - "tools/verify-bukhari-presentation.mjs"
       - "scripts/al_isabah_governance.py"
@@ -44,6 +45,7 @@ on:
       - "scripts/validate_public_corpus.py"
       - "scripts/*al_isabah_distribution.py"
       - "scripts/*bukhari_distribution.py"
+      - "scripts/*private_translation_distribution.py"
       - "evidence/releases/**"
       - "tools/verify-bukhari-presentation.mjs"
       - "scripts/al_isabah_governance.py"
@@ -113,7 +115,7 @@ jobs:
       - name: Test corpus exporters and validators
         run: python3 -m unittest discover -s scripts -p "test_*corpus.py"
 
-      - name: Test Al-Isabah distribution ingestion
+      - name: Test translation distribution ingestion
         run: python3 -m unittest discover -s scripts -p "test_*distribution.py"
 
       - name: Test private evidence ingestion
