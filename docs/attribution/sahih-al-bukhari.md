@@ -1,18 +1,18 @@
 # Sahih al-Bukhari working release
 
-The reader uses the immutable release [bukhari-through-two-eids-working-5](https://github.com/yaqub0r/sahih-al-bukhari/releases/tag/public-working-430db3398b7aeb232eff3fd3eecd515d2718547c).
+The reader uses the immutable release [bukhari-through-witr-working-6](https://github.com/yaqub0r/sahih-al-bukhari/releases/tag/public-working-bb9227f2b4872101d7f92bbad14f47116b32db82).
 The reviewed pin and exact upstream manifest are under evidence/releases/.
 The archive SHA-256 is
-`e9651034dc851b75244f2b3832a134e7c56d7131496719b3917f8d251d2708bf`.
+`3041d1d990ff1db9f4aef447e52e9413c3d73dece443b42246ace8c921832e0d`.
 The pin verifies the manifest's raw bytes, including line endings.
 
 ## Material rights matrix
 
-The cumulative release contains 1,669 records across 19 source divisions through
-The Book of the Two Eids. It includes 946 numbered report occurrences and 489
-uncertainty disclosures. Human scholarly review covers 0 of 1,669 records.
+The cumulative release contains 1,692 records across 20 source divisions through
+The Book of Witr. It includes 960 numbered report occurrences and 490
+uncertainty disclosures. Human scholarly review covers 0 of 1,692 records.
 The owner authorized the exact public working release in the
-[canonical approval](https://github.com/yaqub0r/sahih-al-bukhari/blob/430db3398b7aeb232eff3fd3eecd515d2718547c/release/approvals/bukhari-through-two-eids-working-5.json).
+[canonical approval](https://github.com/yaqub0r/sahih-al-bukhari/blob/bb9227f2b4872101d7f92bbad14f47116b32db82/release/approvals/bukhari-through-witr-working-6.json).
 
 | Material                                                                           | Creator / role                                                        | Basis and classification                                                                                                                   | Obligations and limits                                                                                                                                         |
 | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
