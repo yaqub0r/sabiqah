@@ -96,6 +96,9 @@ pnpm dev
 run separately with `pnpm dev:worker` after copying `.dev.vars.example` to the
 ignored `.dev.vars` file and supplying development-only values.
 
+Use the [private translation intake](docs/development/private-translation-intake.md)
+to verify and read working bilingual packages locally.
+
 Before opening a pull request, run `pnpm check`.
 
 ## Security rule
