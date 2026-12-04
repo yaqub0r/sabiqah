@@ -15,7 +15,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE_ID = "bukhari-through-eclipses-working-7"
+RELEASE_ID = "bukhari-complete-collection-working-8"
 RELEASE_DIR = ROOT / "evidence/releases"
 GRAPH_CONTRACT = "sahih-al-bukhari-distribution-1"
 TRANSLATION_CONTRACT = "sahih-al-bukhari-translation-distribution-1"
