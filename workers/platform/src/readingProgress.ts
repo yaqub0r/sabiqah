@@ -1,4 +1,4 @@
-import { type CorpusContext, corpusObjectKey } from "./corpus";
+import { type CorpusContext, corpusItem } from "./corpus";
 
 export interface TranslationReadState {
   readAt: number;
@@ -48,7 +48,7 @@ export async function setTranslationReadState(
   itemId: string,
   read: boolean,
 ): Promise<{ found: boolean; state: TranslationReadState | null }> {
-  const object = await bucket.get(corpusObjectKey(corpus, "item", itemId));
+  const object = await corpusItem(bucket, corpus, itemId);
   if (!object) return { found: false, state: null };
   const item = JSON.parse(await object.text()) as Partial<CorpusReadItem>;
   if (

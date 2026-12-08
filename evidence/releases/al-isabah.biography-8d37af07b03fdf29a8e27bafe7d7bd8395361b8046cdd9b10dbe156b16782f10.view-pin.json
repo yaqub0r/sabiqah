@@ -1,0 +1,10 @@
+{
+  "classification": "approved-for-publication",
+  "book": "al-isabah",
+  "edition": "biography-8d37af07b03fdf29a8e27bafe7d7bd8395361b8046cdd9b10dbe156b16782f10",
+  "manifestSha256": "4866fef00bae33782c2d17ac30da1befe458bb7f26ed451371def66fc9284396",
+  "repository": "yaqub0r/al-isabah",
+  "sourceCommit": "9dfb8cea613329917ea9c932baaaef0bb842e966",
+  "corpusManifestSha256": "8d37af07b03fdf29a8e27bafe7d7bd8395361b8046cdd9b10dbe156b16782f10",
+  "corpusId": "al-isabah-public-openiti-mixed-890bf5ff00a3be2a1e077f8ef6d40e05da4955a3ee0e942485ce9eecc6356e2a"
+}

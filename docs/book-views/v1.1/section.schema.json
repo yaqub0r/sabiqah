@@ -1,0 +1,1069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "2.0.0",
+        "3.0.0",
+        "4.0.0",
+        "5.0.0"
+      ]
+    },
+    "corpusId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+    },
+    "volume": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "availability": {
+      "type": "string",
+      "enum": [
+        "complete_translation",
+        "selected_passages",
+        "not_translated"
+      ]
+    },
+    "position": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "totalSections": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "printedPageStart": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "printedPageEnd": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "previousSectionId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nextSectionId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "items": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "enum": [
+              "2.0.0",
+              "3.0.0",
+              "4.0.0",
+              "5.0.0"
+            ]
+          },
+          "corpusId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "cohortId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "entry",
+              "passage"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "printedEntryNumber": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceEntryNumber": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "volume": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ar": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "en",
+              "ar"
+            ],
+            "additionalProperties": false
+          },
+          "headingsBefore": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "letter",
+                    "section",
+                    "subsection"
+                  ]
+                },
+                "en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ar": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "noteEn": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "noteAr": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "context": {
+                  "type": "string",
+                  "const": "continued"
+                },
+                "contextSourceEntryNumber": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "level",
+                "en",
+                "ar"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "relationship": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "translationState": {
+            "type": "string",
+            "enum": [
+              "untranslated",
+              "draft",
+              "translated",
+              "unreviewed",
+              "in_review",
+              "reviewed",
+              "verified",
+              "disputed",
+              "needs_attention"
+            ]
+          },
+          "machineAssessment": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "passed",
+              "needs_attention"
+            ]
+          },
+          "humanReview": {
+            "type": "string",
+            "enum": [
+              "untranslated",
+              "draft",
+              "translated",
+              "unreviewed",
+              "in_review",
+              "reviewed",
+              "verified",
+              "disputed",
+              "needs_attention"
+            ]
+          },
+          "publicEligibility": {
+            "type": "string",
+            "const": "eligible"
+          },
+          "segments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                },
+                "arabic": {
+                  "type": "string"
+                },
+                "english": {
+                  "type": "string"
+                },
+                "pages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "volume": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "printedPage": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "readerPage": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "providerPage": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "volume",
+                      "printedPage",
+                      "readerPage",
+                      "providerPage"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "machineState": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "arabic",
+                "english",
+                "pages",
+                "machineState"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "arabic": {
+                  "type": "string"
+                },
+                "english": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "arabic",
+                "english",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unresolved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "arabicSpan": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "priority": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "category",
+                "explanation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "honorificPolicyVersion": {
+            "type": "string"
+          },
+          "honorifics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                },
+                "semanticId": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                },
+                "semanticClass": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "language": {
+                  "type": "string",
+                  "enum": [
+                    "ar",
+                    "en",
+                    "ur"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "title",
+                    "segment"
+                  ]
+                },
+                "segmentId": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                },
+                "observedForm": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "renderedForm": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expandedArabic": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "accessibleText": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "formulaRole": {
+                  "type": "string",
+                  "enum": [
+                    "formulaic",
+                    "substantive",
+                    "uncertain"
+                  ]
+                },
+                "referent": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "scope": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "context": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "machine-inferred",
+                        "human-reviewed",
+                        "unresolved"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "scope",
+                    "context",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "agreement": {
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "type": "string",
+                      "enum": [
+                        "singular",
+                        "dual",
+                        "plural",
+                        "not-applicable"
+                      ]
+                    },
+                    "gender": {
+                      "type": "string",
+                      "enum": [
+                        "masculine",
+                        "feminine",
+                        "masculine-or-mixed",
+                        "mixed",
+                        "common",
+                        "not-applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "gender"
+                  ],
+                  "additionalProperties": false
+                },
+                "familyIncluded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "semanticId",
+                "semanticClass",
+                "language",
+                "field",
+                "observedForm",
+                "renderedForm",
+                "expandedArabic",
+                "accessibleText",
+                "formulaRole",
+                "referent",
+                "agreement",
+                "familyIncluded"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "resolution": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "basis": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "issue",
+                "resolution",
+                "basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "workflowStages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": [
+                    "source_alignment",
+                    "blind_translation",
+                    "critique",
+                    "adjudication",
+                    "machine_validation",
+                    "human_review",
+                    "compliance_promotion"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "complete",
+                    "needs_attention",
+                    "pending",
+                    "blocked"
+                  ]
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "englishText": {
+                  "type": "string"
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "severity": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "explanation": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "suggestedFix": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "severity",
+                      "category",
+                      "explanation"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "stage",
+                "state",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "authorityId": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+              },
+              "producerAuthorityId": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+              },
+              "sourceRepository": {
+                "type": "string",
+                "format": "uri"
+              },
+              "sourceCommit": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}$"
+              },
+              "sourceArtifactSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "distributionRecordId": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+              },
+              "entryNumber": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^V\\d{2}P\\d{3}$"
+                }
+              },
+              "sourceTextSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "sourceExactTextSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "sourceUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "license": {
+                "type": "object",
+                "properties": {
+                  "spdx": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "spdx",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "attribution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "englishRights": {
+                "type": "object",
+                "properties": {
+                  "license": {
+                    "type": "object",
+                    "properties": {
+                      "spdx": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "spdx",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "attribution": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "license",
+                  "attribution"
+                ],
+                "additionalProperties": false
+              },
+              "rightsMatrix": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "schema": {
+                    "type": "string",
+                    "const": "al-isabah.book-rights-matrix.v1"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "const": "approved-under-cc-by-nc-sa-4.0"
+                  },
+                  "reviewedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "followUp": {
+                    "type": "string",
+                    "const": "required-on-change"
+                  }
+                },
+                "required": [
+                  "id",
+                  "schema",
+                  "decision",
+                  "reviewedOn",
+                  "followUp"
+                ],
+                "additionalProperties": false
+              },
+              "alignment": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "titleScore": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "bodyScore": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "method",
+                  "titleScore",
+                  "bodyScore"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "authorityId",
+              "entryNumber",
+              "pages",
+              "sourceTextSha256",
+              "sourceUrl",
+              "license",
+              "alignment"
+            ],
+            "additionalProperties": false
+          },
+          "remediation": {
+            "type": "object",
+            "properties": {
+              "legacyAllocationNumber": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sourceArabicReplaced": {
+                "type": "boolean",
+                "const": true
+              },
+              "privateLocatorsRemoved": {
+                "type": "boolean",
+                "const": true
+              },
+              "honorificInventory": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "honorificTypeCorrections": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sourceHonorificSemantics": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "englishHonorificSemantics": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "honorificLiteralInventoryDiffers": {
+                "type": "boolean"
+              },
+              "honorificSemanticReview": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "needs_attention"
+                ]
+              },
+              "honorificFindings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "englishExcluded": {
+                "type": "boolean"
+              },
+              "englishExclusionReasonCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "removedApparatusParagraphs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "removedEditorialNotes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sourcePresentationRepairs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "legacyAllocationNumber",
+              "sourceArabicReplaced",
+              "privateLocatorsRemoved",
+              "honorificInventory",
+              "honorificTypeCorrections",
+              "removedApparatusParagraphs",
+              "removedEditorialNotes"
+            ],
+            "additionalProperties": false
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "sourceArtifactId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceArtifactSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "sourceArtifactId",
+                  "sourceArtifactSha256"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sourceAuthorityId": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                  },
+                  "producerAuthorityId": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                  },
+                  "sourceRepository": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "sourceCommit": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{40}$"
+                  },
+                  "sourceArtifactSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "distributionRecordId": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                  },
+                  "sourceTextSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "sourceExactTextSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "sourceAuthorityId",
+                  "sourceArtifactSha256",
+                  "sourceTextSha256"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "corpusId",
+          "id",
+          "kind",
+          "sequence",
+          "printedEntryNumber",
+          "volume",
+          "title",
+          "translationState",
+          "machineAssessment",
+          "humanReview",
+          "segments",
+          "names",
+          "unresolved",
+          "workflowStages",
+          "provenance"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "corpusId",
+    "id",
+    "volume",
+    "label",
+    "availability",
+    "position",
+    "totalSections",
+    "printedPageStart",
+    "printedPageEnd",
+    "previousSectionId",
+    "nextSectionId",
+    "items"
+  ],
+  "additionalProperties": false
+}

@@ -53,12 +53,15 @@ describe("public working corpus", () => {
         "public-corpora/al-isabah/al-isabah-public-openiti-5835c18-book-aaaaaaaaaaaa",
     };
     const bucket = {
-      get: async (key: string) => ({
-        text: async () => {
-          expect(key).toBe(CORPUS_POINTER_KEY);
-          return JSON.stringify(active);
-        },
-      }),
+      get: async (key: string) =>
+        key !== CORPUS_POINTER_KEY
+          ? null
+          : {
+              text: async () => {
+                expect(key).toBe(CORPUS_POINTER_KEY);
+                return JSON.stringify(active);
+              },
+            },
     } as unknown as R2Bucket;
     await expect(resolveCorpusContext(bucket)).resolves.toEqual({
       id: active.corpusId,
@@ -80,7 +83,10 @@ describe("public working corpus", () => {
       prefix: "public-corpora/al-isabah/al-isabah-public-openiti-5835c18-v11",
     };
     const rollbackBucket = {
-      get: async () => ({ text: async () => JSON.stringify(rollback) }),
+      get: async (key: string) =>
+        key !== CORPUS_POINTER_KEY
+          ? null
+          : { text: async () => JSON.stringify(rollback) },
     } as unknown as R2Bucket;
     await expect(resolveCorpusContext(rollbackBucket)).resolves.toEqual({
       id: rollback.corpusId,
@@ -88,10 +94,13 @@ describe("public working corpus", () => {
     });
 
     const unknownBucket = {
-      get: async () => ({
-        text: async () =>
-          JSON.stringify({ ...rollback, schemaVersion: "2.0.0" }),
-      }),
+      get: async (key: string) =>
+        key !== CORPUS_POINTER_KEY
+          ? null
+          : {
+              text: async () =>
+                JSON.stringify({ ...rollback, schemaVersion: "2.0.0" }),
+            },
     } as unknown as R2Bucket;
     await expect(resolveCorpusContext(unknownBucket)).rejects.toThrow(
       "Active corpus pointer is inconsistent",

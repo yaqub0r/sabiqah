@@ -1,4 +1,7 @@
+import { biographyFiles, validateBiography } from "./biography.mjs";
 import {
+  biographyFormat,
+  selectionKey,
   editionPrefix,
   identifier,
   legacyFormat,
@@ -11,8 +14,12 @@ import {
 } from "../../packages/release-model/src/bookView.ts";
 import { projectRecord } from "../../packages/release-model/src/bukhariView.ts";
 
-export async function validatePackage(body, readSection) {
+export async function validatePackage(body, readSection, readResource) {
   const manifest = parseManifest(JSON.parse(body));
+  if (manifest.formatVersion === biographyFormat) {
+    await validateBiography(manifest, readSection, readResource);
+    return manifest;
+  }
   const ids = new Set();
   let ordinal = 0;
   for (const ref of manifest.sections) {
@@ -38,28 +45,49 @@ export async function validatePackage(body, readSection) {
 }
 
 async function immutable(bucket, key, body) {
+  const checksum = await sha256(body);
   const result = await bucket.put(key, body, {
+    sha256: checksum,
     onlyIf: { etagDoesNotMatch: "*" },
   });
   const stored = await bucket.get(key);
-  if (
-    !stored ||
-    (await sha256(await stored.arrayBuffer())) !== (await sha256(body))
-  )
+  if (!stored || (await sha256(await stored.arrayBuffer())) !== checksum)
     throw Error("Immutable object collision or unverified write");
   return result;
 }
 export async function stage(bucket, candidate) {
-  const { body, readSection } = candidate;
-  const m = await validatePackage(body, readSection);
+  const { body, readSection, readResource } = candidate;
+  const m = await validatePackage(body, readSection, readResource);
   const prefix = editionPrefix(m.book, m.edition);
   const digest = await sha256(body);
+  if (m.formatVersion === biographyFormat) {
+    if (
+      typeof candidate.verifyNative !== "function" ||
+      (await candidate.verifyNative()) !== m.corpusManifestSha256
+    )
+      throw Error(
+        "A verified public native corpus is required for biography admission",
+      );
+    await immutable(
+      bucket,
+      editionPrefix(m.book, "view-corpora") + "/" + m.corpusId + ".sha256",
+      m.corpusManifestSha256,
+    );
+  }
   await immutable(bucket, prefix + "/manifest.sha256", digest);
   for (const ref of m.sections) {
     const bytes = await readSection(ref.id, ref.sha256);
     if ((await sha256(bytes)) !== ref.sha256)
       throw Error("Section changed after validation");
     await immutable(bucket, `${prefix}/sections/${ref.id}.json`, bytes);
+  }
+  if (m.formatVersion === biographyFormat) {
+    for (const [name, expected] of biographyFiles(m)) {
+      const bytes = await readResource(name, expected);
+      if ((await sha256(bytes)) !== expected)
+        throw Error("Biography resource changed after validation");
+      await immutable(bucket, prefix + "/" + name, bytes);
+    }
   }
   // Only the manifest makes an edition visible to a permanent citation.
   await immutable(bucket, prefix + "/manifest.json", body);
@@ -74,7 +102,7 @@ export async function stage(bucket, candidate) {
 
 export async function current(bucket, book) {
   identifier.parse(book);
-  const key = `public-corpora/${book}/current.json`;
+  const key = selectionKey(book);
   const object = await bucket.get(key);
   if (!object) return { key, selection: null, etag: null };
   const selection = selectionSchema.parse(await object.json());
@@ -95,13 +123,25 @@ export async function select(bucket, book, edition, expectedRevision) {
     object,
     strictUtf8(await binding.arrayBuffer()),
   );
-  const m = await validatePackage(body, async (id, expected) => {
-    const shard = await bucket.get(`${prefix}/sections/${id}.json`);
+  const readStored = async (path, expected) => {
+    const shard = await bucket.get(`${prefix}/${path}`);
     if (!shard) throw Error("Missing edition section");
     return readVerified(shard, expected);
-  });
+  };
+  const m = await validatePackage(
+    body,
+    (id, digest) => readStored("sections/" + id + ".json", digest),
+    readStored,
+  );
   if (m.book !== book || m.edition !== edition)
     throw Error("Edition identity mismatch");
+  if (m.formatVersion === biographyFormat) {
+    const receipt = await bucket.get(
+      editionPrefix(m.book, "view-corpora") + "/" + m.corpusId + ".sha256",
+    );
+    if (!receipt || (await receipt.text()) !== m.corpusManifestSha256)
+      throw Error("Missing verified biography admission");
+  }
   const digest = await sha256(body);
   if (
     captured.selection?.edition === edition &&

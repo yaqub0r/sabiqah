@@ -1,0 +1,768 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "2.0.0",
+        "3.0.0",
+        "4.0.0",
+        "5.0.0"
+      ]
+    },
+    "work": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "const": "al-isabah"
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "slug",
+        "titleAr",
+        "titleEn"
+      ],
+      "additionalProperties": false
+    },
+    "corpus": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+            },
+            "sourceRepository": {
+              "type": "string",
+              "format": "uri"
+            },
+            "sourceCommit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "generatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "promotionStatus": {
+              "type": "string",
+              "const": "blocked"
+            },
+            "sourceAuthorityId": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+            },
+            "sourceArtifactSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "publicationStatus": {
+              "type": "string",
+              "const": "public-working"
+            },
+            "license": {
+              "type": "object",
+              "properties": {
+                "spdx": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "spdx",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "rights": {
+              "type": "object",
+              "properties": {
+                "arabicSource": {
+                  "type": "object",
+                  "properties": {
+                    "license": {
+                      "type": "object",
+                      "properties": {
+                        "spdx": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "spdx",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "attribution": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "license",
+                    "attribution"
+                  ],
+                  "additionalProperties": false
+                },
+                "englishTranslation": {
+                  "type": "object",
+                  "properties": {
+                    "license": {
+                      "type": "object",
+                      "properties": {
+                        "spdx": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "spdx",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "attribution": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "license",
+                    "attribution"
+                  ],
+                  "additionalProperties": false
+                },
+                "matrix": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "schema": {
+                      "type": "string",
+                      "const": "al-isabah.book-rights-matrix.v1"
+                    },
+                    "decision": {
+                      "type": "string",
+                      "const": "approved-under-cc-by-nc-sa-4.0"
+                    },
+                    "reviewedOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "followUp": {
+                      "type": "string",
+                      "const": "required-on-change"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "schema",
+                    "decision",
+                    "reviewedOn",
+                    "followUp"
+                  ],
+                  "additionalProperties": false
+                },
+                "excludedMaterial": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "arabicSource",
+                "englishTranslation",
+                "matrix",
+                "excludedMaterial"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "sourceRepository",
+            "sourceCommit",
+            "generatedAt",
+            "promotionStatus"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+            },
+            "generatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "promotionStatus": {
+              "type": "string",
+              "const": "blocked"
+            },
+            "publicationStatus": {
+              "type": "string",
+              "const": "public-working"
+            },
+            "cohorts": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "legacy-schema-4",
+                      "distribution-v2"
+                    ]
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "authorityId": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                      },
+                      "producerAuthorityId": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                      },
+                      "repository": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "commit": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      },
+                      "artifactSha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "authorityId",
+                      "repository",
+                      "commit",
+                      "artifactSha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rights": {
+                    "type": "object",
+                    "properties": {
+                      "arabicSource": {
+                        "type": "object",
+                        "properties": {
+                          "license": {
+                            "type": "object",
+                            "properties": {
+                              "spdx": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              }
+                            },
+                            "required": [
+                              "spdx",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "attribution": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "license",
+                          "attribution"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "englishTranslation": {
+                        "type": "object",
+                        "properties": {
+                          "license": {
+                            "type": "object",
+                            "properties": {
+                              "spdx": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              }
+                            },
+                            "required": [
+                              "spdx",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "attribution": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "license",
+                          "attribution"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "matrix": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "schema": {
+                            "type": "string",
+                            "const": "al-isabah.book-rights-matrix.v1"
+                          },
+                          "decision": {
+                            "type": "string",
+                            "const": "approved-under-cc-by-nc-sa-4.0"
+                          },
+                          "reviewedOn": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "followUp": {
+                            "type": "string",
+                            "const": "required-on-change"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "schema",
+                          "decision",
+                          "reviewedOn",
+                          "followUp"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "excludedMaterial": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "arabicSource",
+                      "englishTranslation",
+                      "matrix",
+                      "excludedMaterial"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "state": {
+                    "type": "object",
+                    "properties": {
+                      "publicationStatus": {
+                        "type": "string",
+                        "const": "public-working"
+                      },
+                      "promotionStatus": {
+                        "type": "string",
+                        "const": "blocked"
+                      },
+                      "completeness": {
+                        "type": "string",
+                        "enum": [
+                          "carried-forward",
+                          "partial-release"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "publicationStatus",
+                      "promotionStatus",
+                      "completeness"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "membership": {
+                    "type": "object",
+                    "properties": {
+                      "itemCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "itemIdsSha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "itemIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 200,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "itemCount",
+                      "itemIdsSha256",
+                      "itemIds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "upstream": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "corpusId": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 200,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                          },
+                          "schemaVersion": {
+                            "type": "string",
+                            "const": "4.0.0"
+                          }
+                        },
+                        "required": [
+                          "corpusId",
+                          "schemaVersion"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "distributionId": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 200,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                          },
+                          "releaseTag": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "assetName": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "assetSha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        },
+                        "required": [
+                          "distributionId",
+                          "releaseTag",
+                          "assetName",
+                          "assetSha256"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "supersedes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "cohortId": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 200,
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                        },
+                        "itemCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "itemIdsSha256": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "itemIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 200,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "cohortId",
+                        "itemCount",
+                        "itemIdsSha256",
+                        "itemIds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "source",
+                  "rights",
+                  "state",
+                  "membership",
+                  "upstream"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "generatedAt",
+            "promotionStatus",
+            "publicationStatus",
+            "cohorts"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "passages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "translated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "needsAttention": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unresolvedItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "humanReviewed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sourceInventory": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "quarantined": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "entries",
+        "passages",
+        "translated",
+        "needsAttention",
+        "unresolvedItems",
+        "humanReviewed"
+      ],
+      "additionalProperties": false
+    },
+    "exclusions": {
+      "type": "object",
+      "properties": {
+        "contextualPassagesPendingPublicSourceAlignment": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "recordsPendingRemediation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "contextualPassagesPendingPublicSourceAlignment",
+        "recordsPendingRemediation"
+      ],
+      "additionalProperties": false
+    },
+    "volumes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "complete_translation",
+              "selected_passages",
+              "not_translated"
+            ]
+          },
+          "sourceItemCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "passageCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sectionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "firstPrintedPage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastPrintedPage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "label",
+          "availability",
+          "itemCount",
+          "sectionCount",
+          "firstPrintedPage",
+          "lastPrintedPage",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "work",
+    "corpus",
+    "counts",
+    "volumes"
+  ],
+  "additionalProperties": false
+}

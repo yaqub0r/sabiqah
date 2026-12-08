@@ -1,10 +1,10 @@
+import { loadBookEdition } from "./bookEdition";
+import { biographyPage } from "./biographyView";
 import {
-  editionPrefix,
+  biographyFormat,
   identifier,
   legacyFormat,
-  parseManifest,
   sectionSchema,
-  selectionSchema,
   readVerified,
   type ViewSection,
   type ViewManifest,
@@ -61,28 +61,23 @@ export async function readBookPage(
   const page = tail[0] ?? "";
   if (pinned && !identifier.safeParse(parts[4]).success) return missing();
   try {
-    let edition = parts[4],
-      expected: string | undefined;
-    if (!pinned) {
-      const pointer = await bucket.get(`public-corpora/${book}/current.json`);
-      // The existing deployment remains readable until its first activation.
-      if (!pointer) return null;
-      const selection = selectionSchema.parse(await pointer.json());
-      if (selection.book !== book) return unavailable();
-      edition = selection.edition;
-      expected = selection.manifestSha256;
-    }
-    const prefix = editionPrefix(book, edition);
-    const object = await bucket.get(prefix + "/manifest.json");
-    if (!object) return pinned ? missing() : unavailable();
-
-    if (pinned)
-      expected = await (await bucket.get(prefix + "/manifest.sha256"))?.text();
-    if (!expected) return unavailable();
-    const bytes = await readVerified(object, expected);
-    const manifest = parseManifest(JSON.parse(bytes));
-    if (manifest.book !== book || manifest.edition !== edition)
-      return unavailable();
+    const selected = await loadBookEdition(
+      bucket,
+      book,
+      pinned ? parts[4] : undefined,
+    );
+    if (!selected) return pinned ? missing() : null;
+    const { manifest, prefix } = selected;
+    const edition = manifest.edition;
+    if (manifest.formatVersion === biographyFormat)
+      return await biographyPage(
+        request,
+        assets,
+        manifest,
+        page,
+        bucket,
+        prefix,
+      );
     const ref = manifest.sections.find((s) => s.id === page);
     if (page && page !== "about" && !ref) return missing();
     if (!url.pathname.endsWith("/")) {

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm ingest:bukhari && pnpm --filter @sabiqah/web build",
-    "book-view:test": "node tools/book-view/schemas.mjs --check && node --test tools/book-view/store.node-test.mjs",
+    "book-view:test": "node tools/book-view/schemas.mjs --check && node --test tools/book-view/store.node-test.mjs && python -m unittest discover -s scripts -p test_biography_view.py",
     "book-view": "node tools/book-view/cli.mjs",
     "ingest:bukhari": "python scripts/ingest_bukhari_distribution.py",
     "test:bukhari": "python -m unittest discover -s scripts -p test_bukhari_distribution.py",

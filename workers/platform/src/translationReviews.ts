@@ -1,4 +1,4 @@
-import { type CorpusContext, corpusObjectKey } from "./corpus";
+import { type CorpusContext, corpusItem } from "./corpus";
 
 export type TranslationReviewAction = "approve" | "withdraw";
 
@@ -106,7 +106,7 @@ export async function recordTranslationReview(
   itemId: string,
   action: TranslationReviewAction,
 ): Promise<TranslationReviewState | null> {
-  const object = await bucket.get(corpusObjectKey(corpus, "item", itemId));
+  const object = await corpusItem(bucket, corpus, itemId);
   if (!object) return null;
   const serialized = await object.text();
   const item = JSON.parse(serialized) as Partial<CorpusReviewItem>;

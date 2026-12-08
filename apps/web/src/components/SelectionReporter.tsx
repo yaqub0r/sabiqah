@@ -1,3 +1,4 @@
+import { biographyApi } from "../lib/biography-edition";
 import { useEffect, useRef, useState } from "react";
 
 interface SelectionDraft {
@@ -179,12 +180,15 @@ export function SelectionReporter({ corpusId }: { corpusId: string }) {
     setSubmitting(true);
     setError("");
     try {
-      const response = await fetch("/api/corpus/al-isabah/reports", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...draft, category, comment: comment.trim() }),
-      });
+      const response = await fetch(
+        biographyApi("/api/corpus/al-isabah/reports"),
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...draft, category, comment: comment.trim() }),
+        },
+      );
       const body = (await response.json().catch(() => null)) as {
         issue?: { number: number; url: string };
         error?: string;
