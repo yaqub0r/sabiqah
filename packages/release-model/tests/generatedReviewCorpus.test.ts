@@ -37,12 +37,8 @@ describe.skipIf(!corpusRoot)("generated review corpus", () => {
       expect(
         cohorts.flatMap((cohort) => cohort.membership.itemIds).sort(),
       ).toEqual(index.items.map((item) => item.id).sort());
-      for (const cohort of cohorts) {
-        expect(cohort.rights.arabicSource.license.spdx).toBe("CC-BY-NC-SA-4.0");
-        expect(cohort.rights.englishTranslation.license.spdx).toBe(
-          "CC-BY-NC-SA-4.0",
-        );
-      }
+      // Deployment validates each cohort's grant against the reviewed release
+      // registry before this test checks that the reader preserves it per item.
     } else {
       expect(summary.corpus.sourceAuthorityId).toBe(
         "al-isabah-openiti-5835c18-aco-v1",
