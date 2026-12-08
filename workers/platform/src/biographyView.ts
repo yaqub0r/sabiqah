@@ -92,48 +92,53 @@ export async function biographyPage(
           },
         ],
       },
-      ...summary.corpus.cohorts.map((cohort, i) => ({
-        id: "cohort-" + (i + 1),
-        title:
-          (cohort.kind === "distribution-v2"
-            ? "Public distribution "
-            : "Retained source ") + cohort.id.split(":").at(-1),
-        paragraphs: [
-          "Cohort " +
-            cohort.id +
-            ". " +
-            cohort.membership.itemCount +
-            " public records. Rights matrix " +
-            cohort.rights.matrix.id +
-            ".",
-        ],
-        items: [
-          "Arabic source: " +
-            cohort.rights.arabicSource.attribution +
-            " (" +
-            cohort.rights.arabicSource.license.spdx +
-            ")",
-          ...cohort.rights.excludedMaterial.map(
-            (material) => "Excluded from these terms: " + material,
-          ),
-          "English: " +
-            cohort.rights.englishTranslation.attribution +
-            " (" +
-            cohort.rights.englishTranslation.license.spdx +
-            ")",
-        ],
-        links: [
-          { label: "Arabic source repository", url: cohort.source.repository },
-          {
-            label: "Arabic reuse terms",
-            url: cohort.rights.arabicSource.license.url,
-          },
-          {
-            label: "English reuse terms",
-            url: cohort.rights.englishTranslation.license.url,
-          },
-        ],
-      })),
+      ...[...summary.corpus.cohorts]
+        .sort((a, b) => b.membership.itemCount - a.membership.itemCount)
+        .map((cohort, i) => ({
+          id: "cohort-" + (i + 1),
+          title:
+            (cohort.kind === "distribution-v2"
+              ? "Public distribution "
+              : "Retained source ") + cohort.id.split(":").at(-1),
+          paragraphs: [
+            "Cohort " +
+              cohort.id +
+              ". " +
+              cohort.membership.itemCount +
+              " public records. Rights matrix " +
+              cohort.rights.matrix.id +
+              ".",
+          ],
+          items: [
+            "Arabic source: " +
+              cohort.rights.arabicSource.attribution +
+              " (" +
+              cohort.rights.arabicSource.license.spdx +
+              ")",
+            ...cohort.rights.excludedMaterial.map(
+              (material) => "Excluded from these terms: " + material,
+            ),
+            "English: " +
+              cohort.rights.englishTranslation.attribution +
+              " (" +
+              cohort.rights.englishTranslation.license.spdx +
+              ")",
+          ],
+          links: [
+            {
+              label: "Arabic source repository",
+              url: cohort.source.repository,
+            },
+            {
+              label: "Arabic reuse terms",
+              url: cohort.rights.arabicSource.license.url,
+            },
+            {
+              label: "English reuse terms",
+              url: cohort.rights.englishTranslation.license.url,
+            },
+          ],
+        })),
     ];
     rewriter.on("main", {
       element(el) {

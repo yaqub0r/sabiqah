@@ -15,9 +15,8 @@ import { developmentBucket } from "./development.mjs";
 
 const args = process.argv.slice(2);
 const development = args[0] === "--development";
-const [action, book, edition, argument, nativeDirectory] = development
-  ? args.slice(1)
-  : args;
+const [action, book, edition, argument, nativeDirectory, bookSource] =
+  development ? args.slice(1) : args;
 const read = async (path) => JSON.parse(await readFile(path, "utf8"));
 const registration = await read("packages/release-model/src/viewBooks.json");
 async function declared(directory, native) {
@@ -36,7 +35,11 @@ async function declared(directory, native) {
   )
     throw Error("Expected producer declaration");
   const capturedDigest = await sha256(body);
-  const verifyNative = () => {
+  const verifyNative = (sourceDirectory, sourceDigest) => {
+    if (Boolean(sourceDirectory) !== Boolean(sourceDigest))
+      throw Error(
+        "Supply the canonical source checkout and reviewed binding digest together",
+      );
     if (!native)
       throw Error(
         "Supply the original public native corpus directory for biography verification",
@@ -46,6 +49,9 @@ async function declared(directory, native) {
       [
         "scripts/prepare_biography_view.py",
         "--verify-binding",
+        ...(sourceDirectory
+          ? ["--book-source", sourceDirectory, "--binding-sha256", sourceDigest]
+          : []),
         "--manifest-sha256",
         capturedDigest,
         native,
@@ -56,12 +62,19 @@ async function declared(directory, native) {
   };
   return { body, manifest, readSection, readResource, verifyNative };
 }
-if (action === "validate" && book && !argument) {
+if (action === "validate" && book && !bookSource) {
   const { manifest, body, readSection, readResource, verifyNative } =
     await declared(book, edition);
   if (
     manifest.formatVersion === biographyFormat &&
-    verifyNative() !== manifest.corpusManifestSha256
+    (!argument || !nativeDirectory)
+  )
+    throw Error(
+      "Biography validation requires the canonical source and reviewed binding digest",
+    );
+  if (
+    manifest.formatVersion === biographyFormat &&
+    verifyNative(argument, nativeDirectory) !== manifest.corpusManifestSha256
   )
     throw Error("Unverified biography corpus");
   await validatePackage(body, readSection, readResource);
@@ -108,6 +121,15 @@ if (action === "validate" && book && !argument) {
               candidate.manifest.corpusManifestSha256)
         )
           throw Error("Declaration does not match reviewed release pin");
+        if (candidate.manifest.formatVersion === biographyFormat) {
+          if (!pin.sourceBindingSha256)
+            throw Error(
+              "Biography intake requires a reviewed canonical source binding",
+            );
+          const verifyNative = candidate.verifyNative;
+          candidate.verifyNative = () =>
+            verifyNative(bookSource, pin.sourceBindingSha256);
+        }
       } else {
         if (book !== "sahih-al-bukhari")
           throw Error("A reviewed producer declaration is required");

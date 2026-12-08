@@ -21,7 +21,47 @@ def write(path, value):
     path.write_bytes(data)
     return digest(data)
 
-def prepare(root, output):
+def canonical_profile(root, native, book_source, binding_digest):
+    """Read the producer's adopted view and independently match its release scope."""
+    if not re.fullmatch("[0-9a-f]{64}", binding_digest or ""):
+        raise ValueError("A reviewed canonical binding SHA-256 is required")
+    source = native["distribution"]
+    if not re.fullmatch("[0-9a-f]{40}", source["commit"]):
+        raise ValueError("Invalid distribution revision")
+    receipt_path = book_source / "compliance" / "publication" / ("sabiqah-view." + source["commit"][:8] + ".json")
+    raw_binding = receipt_path.read_bytes()
+    if digest(raw_binding) != binding_digest:
+        raise ValueError("Canonical source binding differs from reviewed digest")
+    binding = json.loads(raw_binding)
+    profile_bytes = (book_source / "profiles" / "sabiqah-view-v1.json").read_bytes()
+    profile = json.loads(profile_bytes)
+    schema = Path(__file__).resolve().parents[1] / "docs/book-views/v1.1/manifest.schema.json"
+    supported = {"book": "al-isabah", "view": "biography", "formatVersion": "1.1.0",
+                 "profile": "review-corpus-5.0.0"}
+    if (binding.get("schemaVersion") != "1.0.0" or binding.get("scope") != "canonical-public-distribution"
+            or binding.get("profileSha256") != digest(profile_bytes)
+            or profile.get("specification") != "yaqub0r/sabiqah" or profile.get("bookRepository") != "yaqub0r/al-isabah"
+            or not re.fullmatch("[0-9a-f]{40}", profile.get("revision", "")) or profile.get("schemaSha256") != digest(schema.read_bytes())
+            or any(binding.get(k) != v or profile.get(k) != v for k,v in supported.items())):
+        raise ValueError("Unsupported or inconsistent canonical biography declaration")
+    expected_source = {"repository": "yaqub0r/al-isabah", "commit": source["commit"],
+                       "release": source["repository"] + "/releases/tag/" + source["releaseTag"],
+                       "releaseId": source["id"], "manifestSha256": source["manifestSha256"]}
+    if binding.get("source") != expected_source or binding.get("rightsMatrixId") != source["rightsMatrix"]["id"]:
+        raise ValueError("Canonical release or rights differ from native corpus")
+    cohorts = load(root / "summary.json")["corpus"]["cohorts"]
+    current = [c["id"] for c in cohorts if c.get("upstream",{}).get("distributionId") == source["id"]]
+    if len(current) != 1:
+        raise ValueError("Ambiguous canonical source cohort")
+    entries = [r for r in load(root / "index.json")["items"] if r["kind"] == "entry" and r["cohortId"] == current[0]]
+    counts = {"entries":len(entries), "machinePassed":sum(r["machineAssessment"]=="passed" for r in entries),
+              "needsAttention":sum(r["machineAssessment"]=="needs_attention" for r in entries),
+              "humanReviewed":sum(r["humanReview"] in ("reviewed","verified") for r in entries)}
+    if binding.get("counts") != counts:
+        raise ValueError("Canonical entry scope or review counts differ from selected cohort")
+    return {k:profile[k] for k in supported}
+
+def prepare(root, output, book_source=None, binding_digest=None):
     if output.exists() and any(output.iterdir()):
         raise ValueError("Use an empty output directory")
     problems = validate(root)
@@ -32,6 +72,7 @@ def prepare(root, output):
     corpus = summary["corpus"]
     if native["schemaVersion"] != "5.0.0" or corpus["id"] != native["corpusId"]:
         raise ValueError("A verified cohort-aware public corpus is required")
+    declared = canonical_profile(root, native, book_source, binding_digest) if book_source is not None else None
     original = digest((root / "manifest.json").read_bytes())
     edition = "biography-" + original
     source = native["distribution"]
@@ -82,17 +123,21 @@ def prepare(root, output):
                   "This retained public corpus combines independently attributed source cohorts."],
                   "items": [], "links": [{"label": "Canonical public distribution", "url": release}]}],
         "resources": resources, "itemGroups": groups, "sections": sections}
+    if declared is not None:
+        manifest.update(declared)
     checksum = write(output / "manifest.json", manifest)
-    return {"classification": "approved-for-publication", "book": manifest["book"], "edition": edition,
+    return {**({"sourceBindingSha256": binding_digest} if book_source is not None else {}),"classification": "approved-for-publication", "book": manifest["book"], "edition": edition,
             "manifestSha256": checksum, "repository": manifest["source"]["repository"], "sourceCommit": source["commit"],
             "corpusManifestSha256": original, "corpusId": corpus["id"]}
 
-def verify_binding(root, candidate, expected_view_digest):
+def verify_binding(root, candidate, expected_view_digest, book_source=None, binding_digest=None):
     """Verify all candidate representations against the eligible, immutable native corpus."""
     view_bytes = (candidate / "manifest.json").read_bytes()
     if digest(view_bytes) != expected_view_digest:
         raise ValueError("View manifest changed after capture")
     view = json.loads(view_bytes)
+    if view.get("origin") != "consumer-projection":
+        raise ValueError("A native corpus view must retain consumer-projection provenance")
     native_bytes = (root / "manifest.json").read_bytes()
     native = json.loads(native_bytes)
     native_digest = digest(native_bytes)
@@ -103,6 +148,10 @@ def verify_binding(root, candidate, expected_view_digest):
         raise ValueError("Native manifest changed during verification")
     if problems:
         raise ValueError("Native eligibility and integrity failed: " + "; ".join(problems[:3]))
+    if book_source is not None:
+        selection = canonical_profile(root, native, book_source, binding_digest)
+        if any(view[k] != v for k,v in selection.items()):
+            raise ValueError("View differs from the canonical declaration")
     expected = {record["path"]: record["sha256"] for record in native["files"]}
     for name, value in view["resources"].items():
         if expected[name + ".json"] != value:
@@ -137,8 +186,12 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--verify-binding", action="store_true", help="Verify an existing view package against the eligible native corpus")
     parser.add_argument("--manifest-sha256", help="Exact view manifest captured by the importer")
+    parser.add_argument("--book-source", type=Path, help="Canonical checkout with its public profile and distribution receipt")
+    parser.add_argument("--binding-sha256", help="Independently reviewed digest of the producer receipt")
     args = parser.parse_args()
+    if bool(args.book_source) != bool(args.binding_sha256):
+        parser.error("--book-source and --binding-sha256 are required together")
     if args.verify_binding:
-        print(verify_binding(args.root.resolve(), args.output.resolve(), args.manifest_sha256))
+        print(verify_binding(args.root.resolve(), args.output.resolve(), args.manifest_sha256, args.book_source, args.binding_sha256))
     else:
-        print(json.dumps(prepare(args.root.resolve(), args.output.resolve()), indent=2))
+        print(json.dumps(prepare(args.root.resolve(), args.output.resolve(), args.book_source, args.binding_sha256), indent=2))
