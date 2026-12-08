@@ -38,6 +38,15 @@ OpenITI's [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 notice remains visible and is not represented as commercial permission.
 Neither is replaced by Sabiqah's software/content licenses.
 
+The book repository’s [reuse and attribution guidance](https://github.com/yaqub0r/sahih-al-bukhari/blob/229821fb0b58f55b215a744f5f900e6aa69799e6/docs/reuse.md)
+clarifies that CC BY permits commercial copying and adaptation of original
+project contributions with attribution, a license link, and identification of
+changes. The corpus notice does not create copyright in the underlying medieval
+wording or impose a blanket noncommercial restriction on the original English.
+Possible third-party editorial or database rights remain separate; owner risk
+acceptance does not license them. This clarification does not modify the pinned
+release or its provenance.
+
 Sabiqah renders unchanged text into bilingual sections and expandable source
 details. Every released uncertainty remains visible. During rollback to the
 first working release, the reader also displays its ordered transmission paths.
