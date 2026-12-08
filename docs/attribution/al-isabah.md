@@ -18,9 +18,19 @@ metadata, and applies only the reversible honorific typography documented in
 the pinned
 [Al-Isabah governance reference](../architecture/al-isabah-governance-compatibility.md).
 
-The resulting Arabic-derived corpus must be attributed, used
-noncommercially, and shared under the same license. No broader permission for
-independent source material is implied.
+The [book repository’s current rights notice](https://github.com/yaqub0r/al-isabah/blob/9dfb8cea613329917ea9c932baaaef0bb842e966/SCHOLARLY_CONTENT_RIGHTS.md)
+and rights matrix specify CC BY-NC-SA 4.0 for this issued edition’s eligible
+Arabic and English. That is the current publication decision, not proof that
+OpenITI owns the underlying medieval wording. The underlying work is public
+domain; a license does not create new copyright in it, and its conditions apply
+only to applicable rights the licensor can license. Modern editorial expression
+and database rights require their own assessment where they exist.
+
+The book-owned [commercial-reuse review](https://github.com/yaqub0r/al-isabah/issues/103)
+tracks a proposed broader grant. Removing apparatus alone does not settle every
+retained contribution’s rights. Sabiqah consumes the book’s issued terms and
+cannot resolve that review by changing a viewer label. Current release and
+per-record notices remain authoritative; no new grant is made here.
 
 ## Independent facsimile witness
 
