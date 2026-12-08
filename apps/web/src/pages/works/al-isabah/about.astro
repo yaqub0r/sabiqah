@@ -1,10 +1,12 @@
 ---
+import BookReuse from "../../../components/BookReuse.astro";
 import BookAboutLayout from "../../../layouts/BookAboutLayout.astro";
 import { alIsabahSource as source, alIsabahGovernance as governance } from "../../../lib/al-isabah-source";
 
 const { machineText, facsimileAuthority, sourceBinding } = source;
 const { bibliography } = machineText;
 const sections = [
+  { id: "reuse-and-credit", label: "Reuse and credit" },
   { id: "working-edition", label: "Working edition" },
   { id: "arabic-source", label: "Arabic source and reuse" },
   { id: "facsimile", label: "Independent facsimile" },
@@ -15,6 +17,7 @@ const sections = [
 <BookAboutLayout book="Al-Isabah" arabicTitle={source.work.titleAr} category="Biographical dictionary" readHref="/works/al-isabah/" sections={sections} description="The sources, working English, review status, and reuse terms behind Sabiqah’s Al-Isabah edition.">
   <Fragment slot="introduction">{source.work.titleEn}, by {source.work.author}, presents biographical entries on the Companions. Sabiqah pairs the approved Arabic source with working English and visible review evidence.</Fragment>
   <a slot="actions" href="/works/al-isabah/coverage/">Coverage and review</a>
+  <BookReuse book="al-isabah" />
   <section aria-labelledby="working-edition">
     <h2 id="working-edition">A public working edition</h2>
     <p>This edition replaces restricted Arabic with a pinned, licensed source and excludes unapproved modern apparatus. Eligible book entries pair Arabic with working English; each entry reports its translation and review state.</p>
@@ -23,10 +26,10 @@ const sections = [
   </section>
   <section aria-labelledby="arabic-source">
     <h2 id="arabic-source">Arabic source and reuse</h2>
-    <p>The Arabic publication base is <a href={machineText.sourceUrl}>OpenITI JK000533</a>. OpenITI distributes the transcription with a <a href={machineText.license.url}>CC BY-NC-SA 4.0</a> notice. Its source edition was edited by {bibliography.editor}, published by {bibliography.publisher} in {bibliography.place}, {bibliography.date}.</p>
-    <p>Sabiqah removes structural markup and modern paratext, retains source entry and page references, and applies the documented honorific typography. Al-Isabah’s <a href={`${governance.repository}/blob/${governance.commit}/SCHOLARLY_CONTENT_RIGHTS.md`}>current edition terms</a> specify CC BY-NC-SA 4.0 for eligible published Arabic and English: attribution, noncommercial use, and share-alike conditions.</p>
+    <p>The Arabic publication base is the OpenITI JK000533 transcription linked above. OpenITI distributes the transcription with a <a href={machineText.license.url}>CC BY-NC-SA 4.0</a> notice. Its source edition was edited by {bibliography.editor}, published by {bibliography.publisher} in {bibliography.place}, {bibliography.date}.</p>
+    <p>Sabiqah removes structural markup and modern paratext, retains source entry and page references, and applies the documented honorific typography. Consult the edition notice above for the terms covering the book project’s English translation.</p>
     <p>The underlying medieval work is public domain. A source notice does not create copyright in those words; license conditions apply only to rights that exist and that the licensor can license. Removing apparatus does not by itself settle the status of every modern editorial contribution or database right.</p>
-    <p>The book repository is <a href="https://github.com/yaqub0r/al-isabah/issues/103">reviewing broader commercial reuse</a>. Sabiqah presents its issued terms and source records; a viewer cannot grant new rights or change an upstream release’s license.</p>
+    <p>Original OpenITI transcription data and third-party editorial or database contributions remain subject to their own rights where applicable.</p>
     <ul>{machineText.limitations.map(limitation => <li>{limitation}</li>)}</ul>
   </section>
   <section aria-labelledby="facsimile">

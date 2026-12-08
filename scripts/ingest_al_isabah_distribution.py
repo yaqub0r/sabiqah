@@ -1002,6 +1002,8 @@ def ingest(
         "objectCount": len(files),
         "files": files,
     }
+    if "materialRights" in binding:
+        corpus_manifest["distribution"]["materialRights"] = binding["materialRights"]
     if legacy_binding_records:
         corpus_manifest["legacyBindings"] = legacy_binding_records
     write_json(output / "manifest.json", corpus_manifest)

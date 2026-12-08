@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import al_isabah_material_rights as material_rights
 import hashlib
 import json
 import re
@@ -109,6 +110,7 @@ def cohort_map(summary: dict[str, Any], errors: list[str]) -> dict[str, dict[str
         return {}
     result: dict[str, dict[str, Any]] = {}
     assigned: set[str] = set()
+    registry = material_rights.pins()
     for position, cohort in enumerate(cohorts):
         label = f"summary.corpus.cohorts[{position}]"
         if not isinstance(cohort, dict):
@@ -158,6 +160,8 @@ def cohort_map(summary: dict[str, Any], errors: list[str]) -> dict[str, dict[str
                 errors.append(f"{label}: English rights are incomplete")
             if arabic.get("attribution") == english.get("attribution"):
                 errors.append(f"{label}: Arabic and English rights are collapsed")
+            if not material_rights.valid_cohort_grant(cohort, registry):
+                errors.append(f"{label}: English license differs from its reviewed material grant")
             if not rights.get("excludedMaterial"):
                 errors.append(f"{label}: rights exclusions are missing")
             for language, value in (("Arabic", arabic), ("English", english)):
@@ -407,6 +411,13 @@ def validate(
             active_base_honorifics = validate_active_pointer(
                 active_pointer_path, corpus_id, manifest, errors
             )
+        material_pin = material_rights.pins().get(distribution.get("commit"))
+        expected_material = {"sourceCommit": distribution["commit"], **material_pin} if material_pin else None
+        if distribution.get("materialRights") != expected_material or (material_pin and (
+            distribution.get("assetSha256") != material_pin["archiveSha256"]
+            or distribution.get("manifestSha256") != material_pin["distributionManifestSha256"]
+        )):
+            errors.append("manifest: invalid material-specific release binding")
         current_distribution_cohorts = [
             cohort for cohort in cohorts.values()
             if cohort.get("kind") == "distribution-v2"

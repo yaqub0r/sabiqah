@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -571,6 +572,100 @@ class AlIsabahDistributionIngestionTests(unittest.TestCase):
             case.authority,
         )
         return root / "output"
+
+    def test_companion_requires_an_exact_release_and_changes_only_covered_english(self):
+        import al_isabah_material_rights as rights
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            case = DistributionCase(root)
+            manifest = case.manifest()
+            release = json.loads(case.release.read_bytes())
+            release["immutable"] = True
+            notice = root / "NOTICE.md"
+            notice.write_bytes(b"Attribution to the synthetic book project.\n")
+            pin = {
+                "archiveSha256": rights.sha256(case.archive.read_bytes()),
+                "distributionManifestSha256": rights.sha256((case.distribution / "manifest.json").read_bytes()),
+                "noticeSha256": rights.sha256(notice.read_bytes()),
+                "predecessorCommit": "b" * 40,
+            }
+            sidecar = {
+                "schemaVersion": "1.0",
+                "releaseTag": TAG,
+                "distributionId": manifest["distributionId"],
+                "sourceCommit": COMMIT,
+                **pin,
+                "sourceAuthority": manifest["authorities"],
+                "materialTerms": {
+                    "medievalArabicWording": "public-domain",
+                    "projectOwnedEnglishTranslation": {
+                        "license": "CC-BY-4.0",
+                        "url": "https://creativecommons.org/licenses/by/4.0/",
+                        "credit": "Al-Isabah project",
+                        "fields": rights.ENGLISH_FIELDS,
+                        "sourceOrdinalRange": [1, 1],
+                    },
+                    "thirdPartyEditorialAndDatabaseRights": "no additional grant",
+                    "upstreamTranscriptionNotice": manifest["authorities"][0]["license"],
+                },
+            }
+            companion = root / "material-rights.v1.json"
+            write(companion, sidecar)
+            pin["materialRightsSha256"] = rights.sha256(companion.read_bytes())
+            for file in (notice, companion):
+                release["assets"].append({
+                    "name": file.name,
+                    "size": file.stat().st_size,
+                    "digest": "sha256:" + rights.sha256(file.read_bytes()),
+                })
+            write(case.release, release)
+            with self.assertRaisesRegex(CompatibilityError, "Material rights"):
+                case.verify()
+            registry = {COMMIT: pin}
+            with patch.object(rights, "pins", return_value=registry):
+                output = root / "output"
+                ingest(
+                    case.distribution, base_corpus(root), output, "2026-08-15T18:00:00Z",
+                    case.archive, case.release, case.tag_ref, case.rights, case.authority,
+                )
+                self.assertEqual(validate_public_corpus(output), [])
+                summary = json.loads((output / "summary.json").read_bytes())
+                cohorts = summary["corpus"]["cohorts"]
+                current = next(cohort for cohort in cohorts if cohort["id"] == "distribution:" + COMMIT[:12])
+                self.assertEqual(current["rights"]["englishTranslation"], {
+                    "license": rights.ENGLISH_LICENSE, "attribution": "Al-Isabah project",
+                })
+                self.assertEqual(current["rights"]["arabicSource"]["license"], rights.HISTORICAL_LICENSE)
+                historical = next(cohort for cohort in cohorts if cohort["id"] != current["id"])
+                self.assertEqual(historical["rights"]["englishTranslation"]["license"], rights.HISTORICAL_LICENSE)
+
+                historical["rights"]["englishTranslation"]["license"] = {
+                    "spdx": "CC0-1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+                }
+                self.assertFalse(rights.valid_cohort_grant(historical, registry))
+                current["rights"]["arabicSource"]["license"] = rights.ENGLISH_LICENSE
+                self.assertFalse(rights.valid_cohort_grant(current, registry))
+                # A companion pinned to different semantic terms remains incompatible.
+                altered = copy.deepcopy(sidecar)
+                altered["materialTerms"]["projectOwnedEnglishTranslation"]["sourceOrdinalRange"] = [1, 2]
+                write(companion, altered)
+                altered_digest = rights.sha256(companion.read_bytes())
+                asset = next(asset for asset in release["assets"] if asset["name"] == companion.name)
+                asset.update(size=companion.stat().st_size, digest="sha256:" + altered_digest)
+                write(case.release, release)
+                with patch.dict(pin, materialRightsSha256=altered_digest):
+                    with self.assertRaisesRegex(CompatibilityError, "Material rights"):
+                        case.verify()
+                write(companion, sidecar)
+                asset.update(size=companion.stat().st_size, digest="sha256:" + pin["materialRightsSha256"])
+                write(case.release, release)
+                notice.write_bytes(b"Different terms")
+                with self.assertRaisesRegex(CompatibilityError, "Material rights"):
+                    case.verify()
+                release["assets"] = [r for r in release["assets"] if r["name"] not in rights.FILES]
+                write(case.release, release)
+                with self.assertRaisesRegex(CompatibilityError, "Material rights"):
+                    case.verify()
 
     def test_ingestion_preserves_separate_rights_and_plans_idempotently(self):
         with tempfile.TemporaryDirectory() as temp:

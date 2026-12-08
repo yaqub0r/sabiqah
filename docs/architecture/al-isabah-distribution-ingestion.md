@@ -96,9 +96,11 @@ to reject deterministic projection artifacts such as duplicated numbered entry
 titles and raw meter labels, as well as every integrity, provenance, rights,
 privacy, and schema violation.
 
-The projected corpus keeps Arabic-source rights, independently authored English
-rights, and the rights-matrix identity as separate fields. It does not reduce
-them to a repository-wide license string.
+The projected corpus keeps the Arabic source notice, the English translation grant, and the rights-matrix identity in separate fields.
+
+An edition can add book-owned terms with the two release companions `material-rights.v1.json` and `NOTICE.md`. A reviewed commit-keyed entry in [the material rights registry](../../evidence/releases/al-isabah-material-rights.json) binds the archive, inner manifest, companion, notice, and predecessor. During pin review, compare the notice with the book repository’s commit-addressed notice. Intake then verifies those byte digests against GitHub’s release metadata, checks the source authorities and exact English fields and ordinals, and records the evidence on the resulting corpus. An unknown companion or a missing pinned companion stops ingestion before activation.
+
+For a verified successor, project-owned English can be reused under CC BY 4.0. The digital Arabic retains its OpenITI attribution and source notice. Carried-forward records keep the grant and credit from their own cohort. Native and versioned About pages resolve reuse terms from the selected edition. [Book-owned terms and viewer adoption](https://github.com/yaqub0r/sabiqah/issues/188)
 
 ## Mixed provenance and rights cohorts
 

@@ -1,3 +1,4 @@
+import { biographyReuse } from "../../../packages/release-model/src/bookReuse";
 import { renderBookPage } from "./bookViewHtml";
 import { parseReviewCorpusSummary } from "../../../packages/release-model/src/reviewCorpus";
 import {
@@ -67,6 +68,7 @@ export async function biographyPage(
     )
       throw Error("Invalid biography rights summary");
     const about = [
+      biographyReuse(summary),
       ...manifest.about,
       {
         id: "source-and-review",

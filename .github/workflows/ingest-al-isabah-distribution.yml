@@ -63,6 +63,11 @@ jobs:
           gh release download "${tag}" --repo yaqub0r/al-isabah \
             --pattern "al-isabah-public-distribution-${commit}.zip*" \
             --dir .runtime/distribution-download
+          for name in material-rights.v1.json NOTICE.md; do
+            if jq -e --arg name "${name}" 'any(.assets[]; .name == $name)' .runtime/release-metadata.json > /dev/null; then
+              gh release download "${tag}" --repo yaqub0r/al-isabah --pattern "${name}" --dir .runtime/distribution-download
+            fi
+          done
           archive=".runtime/distribution-download/al-isabah-public-distribution-${commit}.zip"
           test -n "${archive}"
           python3 scripts/extract_al_isabah_distribution.py \

@@ -18,19 +18,11 @@ metadata, and applies only the reversible honorific typography documented in
 the pinned
 [Al-Isabah governance reference](../architecture/al-isabah-governance-compatibility.md).
 
-The [book repository’s current rights notice](https://github.com/yaqub0r/al-isabah/blob/9dfb8cea613329917ea9c932baaaef0bb842e966/SCHOLARLY_CONTENT_RIGHTS.md)
-and rights matrix specify CC BY-NC-SA 4.0 for this issued edition’s eligible
-Arabic and English. That is the current publication decision, not proof that
-OpenITI owns the underlying medieval wording. The underlying work is public
-domain; a license does not create new copyright in it, and its conditions apply
-only to applicable rights the licensor can license. Modern editorial expression
-and database rights require their own assessment where they exist.
+Ibn Hajar al-Asqalani’s medieval Arabic text is in the public domain. The OpenITI transcription retains the source notice above. Applicable third-party editorial and database rights retain their existing terms.
 
-The book-owned [commercial-reuse review](https://github.com/yaqub0r/al-isabah/issues/103)
-tracks a proposed broader grant. Removing apparatus alone does not settle every
-retained contribution’s rights. Sabiqah consumes the book’s issued terms and
-cannot resolve that review by changing a viewer label. Current release and
-per-record notices remain authoritative; no new grant is made here.
+Al-Isabah’s successor edition offers its project-owned English translation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the Al-Isabah project, link the license and identify changes. The book-owned release notice covers the English text, titles and preceding material in the published entries. [Successor edition notice](https://github.com/yaqub0r/al-isabah/blob/2ffee44d01d9f173ec81f48d4cd6c6faca0a746c/docs/issue-103-successor-notice.md)
+
+For the previous public working edition, consult its [original book-owned rights notice](https://github.com/yaqub0r/al-isabah/blob/9dfb8cea613329917ea9c932baaaef0bb842e966/SCHOLARLY_CONTENT_RIGHTS.md). Its eligible Arabic and English were issued under CC BY-NC-SA 4.0.
 
 ## Independent facsimile witness
 
@@ -49,8 +41,7 @@ assessment are recorded in
 
 ## English and review status
 
-The English is Sabiqah-authored work reconstructed against the approved Arabic
-base. Modern footnotes, introductions, critical apparatus, private object
+The canonical book project publishes its English translation against the approved Arabic base. Modern footnotes, introductions, critical apparatus, private object
 locations, and restricted comparison expression are excluded. When a legacy
 translation cannot pass the public-output checks, its aligned book entry remains
 readable in approved Arabic and the English is withheld with a visible

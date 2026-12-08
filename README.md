@@ -33,12 +33,21 @@ Book maintainers pin the protocol specification and validate their edition again
 
 ## What you can reuse
 
-| Material                                  | Applicable terms                                                                                                                                                                                                                                                                                                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sabiqah software                          | [PolyForm Noncommercial 1.0.0](LICENSE.md) covers the viewer code and associated implementation materials.                                                                                                                                                                                                                                                                                |
-| Al-Isabah edition                         | The book project publishes the current eligible Arabic and English under CC BY-NC-SA 4.0. The underlying medieval work is public domain. Broader commercial reuse of the edition is under review. [Current edition notice](https://github.com/yaqub0r/al-isabah/blob/7f4f8564eef5a9f30ee6dd93133549bc64d14156/SCHOLARLY_CONTENT_RIGHTS.md) · [Attribution](docs/attribution/al-isabah.md) |
-| Sahih al-Bukhari edition                  | CC BY 4.0 permits commercial reuse of the project's original English, structure, and notes with attribution, a license link, and identification of changes. The Arabic transcription carries a separate OpenITI source notice. [Book-owned reuse guidance](https://github.com/yaqub0r/sahih-al-bukhari/blob/229821fb0b58f55b215a744f5f900e6aa69799e6/docs/reuse.md)                       |
-| Legacy Sabiqah-authored scholarly content | The default for intentionally published contributions is [CC BY-NC-SA 4.0](CONTENT-LICENSE.md), subject to more specific notices.                                                                                                                                                                                                                                                         |
+### Al-Isabah
+
+1. Ibn Hajar al-Asqalani’s medieval Arabic text is in the public domain.
+2. The digital Arabic text comes from [OpenITI](https://github.com/OpenITI/0875AH/blob/5835c183b8bbf4ea454d5c1be2b168b669403771/data/0852IbnHajarCasqalani/0852IbnHajarCasqalani.IsabaFiTamyiz/0852IbnHajarCasqalani.IsabaFiTamyiz.JK000533-ara1.mARkdown).
+3. Al-Isabah’s English translation is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the Al-Isabah project. [Book-owned reuse notice](https://github.com/yaqub0r/al-isabah/blob/2ffee44d01d9f173ec81f48d4cd6c6faca0a746c/docs/issue-103-successor-notice.md) · [Earlier edition and source details](docs/attribution/al-isabah.md)
+
+### Sahih al-Bukhari
+
+1. The medieval Arabic text of _Sahih al-Bukhari_ is in the public domain.
+2. The digital Arabic text comes from [OpenITI](https://github.com/OpenITI/0275AH/blob/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed).
+3. The Sahih al-Bukhari project’s English translation is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the Sahih al-Bukhari project. [Book-owned reuse guidance](https://github.com/yaqub0r/sahih-al-bukhari/blob/8d0bbc3fcce87d13aa001381ed43b0a9508af20c/docs/reuse.md)
+
+### Sabiqah materials
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md) covers the viewer software. Legacy Sabiqah-authored scholarly contributions use [CC BY-NC-SA 4.0](CONTENT-LICENSE.md) unless a more specific notice applies.
 
 Third-party editions, scans, and annotations retain their own terms. Private research evidence is excluded from public releases. [Full notices](NOTICE.md) · [Content governance](docs/architecture/content-governance.md)
 

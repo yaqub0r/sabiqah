@@ -26,12 +26,11 @@ their existing copyright status, licenses, attribution requirements, and use
 restrictions. Consult the applicable source-authority record, release manifest,
 rights matrix, and attribution notice before reuse.
 
-Al-Isabah’s current edition retains its book-owned CC BY-NC-SA 4.0 terms and
-OpenITI provenance, as recorded in
-[`docs/attribution/al-isabah.md`](docs/attribution/al-isabah.md). Those notices
-do not create copyright in underlying public-domain wording. Applicable
-third-party rights and project-owned contributions must be assessed separately;
-Sabiqah does not grant new rights by presenting the book.
+Al-Isabah’s book-owned successor edition offers its project-owned English
+translation under CC BY 4.0. Earlier editions retain their published terms.
+Ibn Hajar’s medieval Arabic is in the public domain. The OpenITI transcription
+has its own source notice, and third-party editorial and database rights
+retain their existing terms. [Edition notices and attribution](docs/attribution/al-isabah.md)
 
 The separately licensed Sahih al-Bukhari working release retains CC BY 4.0 for
 its original English and project-authored structure/notes, with the distinct

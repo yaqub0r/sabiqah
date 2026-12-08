@@ -1,3 +1,4 @@
+import { nativeBiographyAbout } from "./nativeBiographyAbout";
 import { loadBookEdition } from "./bookEdition";
 import { biographyPage } from "./biographyView";
 import {
@@ -66,7 +67,11 @@ export async function readBookPage(
       book,
       pinned ? parts[4] : undefined,
     );
-    if (!selected) return pinned ? missing() : null;
+    if (!selected) {
+      if (!pinned && book === "al-isabah" && page === "about")
+        return await nativeBiographyAbout(request, bucket, assets);
+      return pinned ? missing() : null;
+    }
     const { manifest, prefix } = selected;
     const edition = manifest.edition;
     if (manifest.formatVersion === biographyFormat)
