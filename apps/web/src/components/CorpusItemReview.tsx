@@ -1,4 +1,9 @@
 import {
+  biographyReturnTo,
+  biographyApi,
+  biographyRoot,
+} from "../lib/biography-edition";
+import {
   parseReviewCorpusItem,
   type ReviewCorpusItem,
 } from "@sabiqah/release-model";
@@ -53,13 +58,18 @@ export function CorpusItemReview({ siteKey }: { siteKey?: string }) {
       return;
     }
     Promise.all([
-      fetch(`/api/corpus/al-isabah/items/${encodeURIComponent(itemId)}`, {
-        credentials: "same-origin",
-      }).then(async (response) => {
+      fetch(
+        biographyApi(
+          `/api/corpus/al-isabah/items/${encodeURIComponent(itemId)}`,
+        ),
+        {
+          credentials: "same-origin",
+        },
+      ).then(async (response) => {
         if (!response.ok) throw new Error("This review item is not available.");
         return parseReviewCorpusItem(await response.json());
       }),
-      fetch("/api/corpus/al-isabah/reviews", {
+      fetch(biographyApi("/api/corpus/al-isabah/reviews"), {
         credentials: "same-origin",
       }).then(async (response) => {
         if (!response.ok)
@@ -85,7 +95,9 @@ export function CorpusItemReview({ siteKey }: { siteKey?: string }) {
     return (
       <CorpusAccess
         siteKey={siteKey}
-        returnTo={`/works/al-isabah/review/?id=${encodeURIComponent(itemId)}`}
+        returnTo={biographyReturnTo(
+          `/works/al-isabah/review/?id=${encodeURIComponent(itemId)}`,
+        )}
       />
     );
   if (session === "limited")
@@ -278,7 +290,7 @@ export function CorpusItemReview({ siteKey }: { siteKey?: string }) {
         </p>
       </section>
       <div className="actions">
-        <a className="button secondary" href="/works/al-isabah/">
+        <a className="button secondary" href={biographyRoot()}>
           Back to corpus
         </a>
       </div>

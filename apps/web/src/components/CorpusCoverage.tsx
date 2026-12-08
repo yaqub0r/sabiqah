@@ -1,3 +1,4 @@
+import { biographyApi, biographyRoot } from "../lib/biography-edition";
 import {
   parseReviewCorpusIndex,
   parseReviewCorpusSummary,
@@ -30,19 +31,19 @@ export function CorpusCoverage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/corpus/al-isabah/summary", {
+      fetch(biographyApi("/api/corpus/al-isabah/summary"), {
         credentials: "same-origin",
       }).then(async (response) => {
         if (!response.ok) throw new Error("Coverage is not available.");
         return parseReviewCorpusSummary(await response.json());
       }),
-      fetch("/api/corpus/al-isabah/index", { credentials: "same-origin" }).then(
-        async (response) => {
-          if (!response.ok) throw new Error("Coverage is not available.");
-          return parseReviewCorpusIndex(await response.json());
-        },
-      ),
-      fetch("/api/corpus/al-isabah/reviews", {
+      fetch(biographyApi("/api/corpus/al-isabah/index"), {
+        credentials: "same-origin",
+      }).then(async (response) => {
+        if (!response.ok) throw new Error("Coverage is not available.");
+        return parseReviewCorpusIndex(await response.json());
+      }),
+      fetch(biographyApi("/api/corpus/al-isabah/reviews"), {
         credentials: "same-origin",
       }).then(async (response) => {
         if (!response.ok)
@@ -136,11 +137,11 @@ export function CorpusCoverage() {
             </span>
             {volume.itemCount > 0 ? (
               <span className="coverage-actions">
-                <a href={`/works/al-isabah/?volume=${volume.number}`}>
+                <a href={`${biographyRoot()}?volume=${volume.number}`}>
                   Read volume
                 </a>
                 <a
-                  href={`/works/al-isabah/?volume=${volume.number}&review=unreviewed`}
+                  href={`${biographyRoot()}?volume=${volume.number}&review=unreviewed`}
                 >
                   Review remaining translations
                 </a>

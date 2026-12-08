@@ -11,6 +11,7 @@ import {
   corpusJson,
   corpusObjectKey,
   resolveCorpusContext,
+  MissingBiographyEdition,
 } from "./corpus";
 import {
   getTranslationReadSummary,
@@ -97,27 +98,42 @@ export default {
         url.pathname === "/api/corpus/al-isabah/summary" &&
         request.method === "GET"
       ) {
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
         return corpusJson(
           env.REVIEW_CORPUS,
           corpusObjectKey(corpus, "summary"),
+          corpus,
         );
       }
       if (
         url.pathname === "/api/corpus/al-isabah/index" &&
         request.method === "GET"
       ) {
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
-        return corpusJson(env.REVIEW_CORPUS, corpusObjectKey(corpus, "index"));
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
+        return corpusJson(
+          env.REVIEW_CORPUS,
+          corpusObjectKey(corpus, "index"),
+          corpus,
+        );
       }
       if (
         url.pathname === "/api/corpus/al-isabah/exclusions" &&
         request.method === "GET"
       ) {
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
         return corpusJson(
           env.REVIEW_CORPUS,
           corpusObjectKey(corpus, "exclusions"),
+          corpus,
         );
       }
       if (
@@ -125,7 +141,10 @@ export default {
         request.method === "GET"
       ) {
         const member = await authenticatedMember(request, env);
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
         return json(
           await getTranslationReviewSummary(
             env.DB,
@@ -141,7 +160,10 @@ export default {
         const member = await authenticatedMember(request, env);
         if (!member)
           return json({ error: "Authentication required" }, { status: 401 });
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
         return json(
           await getTranslationReadSummary(env.DB, member.id, corpus.id),
         );
@@ -170,7 +192,10 @@ export default {
             { status: 429 },
           );
         try {
-          const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+          const corpus = await resolveCorpusContext(
+            env.REVIEW_CORPUS,
+            url.searchParams.get("edition") ?? undefined,
+          );
           const issue = await createSelectionReport(
             env.REVIEW_CORPUS,
             corpus,
@@ -209,7 +234,10 @@ export default {
         const state = await recordTranslationReview(
           env.DB,
           env.REVIEW_CORPUS,
-          await resolveCorpusContext(env.REVIEW_CORPUS),
+          await resolveCorpusContext(
+            env.REVIEW_CORPUS,
+            url.searchParams.get("edition") ?? undefined,
+          ),
           member!.id,
           corpusReview[1],
           action,
@@ -236,7 +264,10 @@ export default {
         const result = await setTranslationReadState(
           env.DB,
           env.REVIEW_CORPUS,
-          await resolveCorpusContext(env.REVIEW_CORPUS),
+          await resolveCorpusContext(
+            env.REVIEW_CORPUS,
+            url.searchParams.get("edition") ?? undefined,
+          ),
           member.id,
           corpusProgress[1],
           request.method === "PUT",
@@ -249,20 +280,28 @@ export default {
         /^\/api\/corpus\/al-isabah\/items\/([A-Za-z0-9][A-Za-z0-9._:-]{2,199})$/,
       );
       if (corpusItem && request.method === "GET") {
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
         return corpusJson(
           env.REVIEW_CORPUS,
           corpusObjectKey(corpus, "item", corpusItem[1]),
+          corpus,
         );
       }
       const corpusSection = url.pathname.match(
         /^\/api\/corpus\/al-isabah\/sections\/([A-Za-z0-9][A-Za-z0-9._:-]{2,199})$/,
       );
       if (corpusSection && request.method === "GET") {
-        const corpus = await resolveCorpusContext(env.REVIEW_CORPUS);
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
         return corpusJson(
           env.REVIEW_CORPUS,
           corpusObjectKey(corpus, "section", corpusSection[1]),
+          corpus,
         );
       }
       if (url.pathname === "/api/logout" && request.method === "POST") {
@@ -283,6 +322,8 @@ export default {
         return json({ error: "Not found" }, { status: 404 });
       return env.ASSETS.fetch(request);
     } catch (error) {
+      if (error instanceof MissingBiographyEdition)
+        return json({ error: "Biography edition not found" }, { status: 404 });
       console.error("request_failed", {
         path: url.pathname,
         message: error instanceof Error ? error.message : "unknown",

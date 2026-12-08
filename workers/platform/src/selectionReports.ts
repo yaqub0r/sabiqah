@@ -3,7 +3,7 @@ import { expandHonorifics } from "@sabiqah/release-model";
 import {
   type CorpusContext,
   LEGACY_CORPUS_CONTEXT,
-  corpusObjectKey,
+  corpusItem,
 } from "./corpus";
 
 export const REPORT_CATEGORIES = [
@@ -124,11 +124,21 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function validatePageUrl(value: string, requestUrl: string): string {
+function validatePageUrl(
+  value: string,
+  requestUrl: string,
+  edition?: string,
+): string {
   const request = new URL(requestUrl);
   const page = new URL(value, request.origin);
-  if (page.origin !== request.origin || page.pathname !== "/works/al-isabah/")
+  const root = "/works/al-isabah/";
+  const pinned = edition ? root + "editions/" + edition + "/" : root;
+  if (
+    page.origin !== request.origin ||
+    (page.pathname !== root && page.pathname !== pinned)
+  )
     throw new SelectionReportError("Invalid reader URL", 400);
+  page.pathname = pinned;
   page.username = "";
   page.password = "";
   return page.toString();
@@ -169,9 +179,7 @@ export async function createSelectionReport(
   const report = parseSelectionReport(value, corpus.id);
   if (!report) throw new SelectionReportError("Invalid report", 400);
 
-  const object = await bucket.get(
-    corpusObjectKey(corpus, "item", report.itemId),
-  );
+  const object = await corpusItem(bucket, corpus, report.itemId);
   if (!object) throw new SelectionReportError("Corpus item not found", 404);
   const item = (await object.json()) as CorpusItem;
   if (item.corpusId !== corpus.id || item.id !== report.itemId)
@@ -192,7 +200,11 @@ export async function createSelectionReport(
   )
     throw new SelectionReportError("Selected text is stale or invalid", 409);
 
-  const pageUrl = validatePageUrl(report.pageUrl, requestUrl);
+  const pageUrl = validatePageUrl(
+    report.pageUrl,
+    requestUrl,
+    corpus.biography?.edition,
+  );
   const entry = item.printedEntryNumber ?? report.itemId;
   const title = `[${report.category}] Al-Isabah entry ${entry}`;
   const body = [

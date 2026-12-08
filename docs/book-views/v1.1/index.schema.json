@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "2.0.0",
+        "3.0.0",
+        "4.0.0",
+        "5.0.0"
+      ]
+    },
+    "corpusId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "cohortId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "entry",
+              "passage"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "printedEntryNumber": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceEntryNumber": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "volume": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "printedPageStart": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printedPageEnd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sectionId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "titleAr": {
+            "type": "string"
+          },
+          "translationState": {
+            "type": "string",
+            "enum": [
+              "untranslated",
+              "draft",
+              "translated",
+              "unreviewed",
+              "in_review",
+              "reviewed",
+              "verified",
+              "disputed",
+              "needs_attention"
+            ]
+          },
+          "machineAssessment": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "passed",
+              "needs_attention"
+            ]
+          },
+          "humanReview": {
+            "type": "string",
+            "enum": [
+              "untranslated",
+              "draft",
+              "translated",
+              "unreviewed",
+              "in_review",
+              "reviewed",
+              "verified",
+              "disputed",
+              "needs_attention"
+            ]
+          },
+          "unresolvedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "publicEligibility": {
+            "type": "string",
+            "const": "eligible"
+          },
+          "relationship": {
+            "type": "string"
+          },
+          "searchText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "sequence",
+          "printedEntryNumber",
+          "volume",
+          "printedPageStart",
+          "printedPageEnd",
+          "sectionId",
+          "titleEn",
+          "titleAr",
+          "translationState",
+          "machineAssessment",
+          "humanReview",
+          "unresolvedCount"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "corpusId",
+    "items"
+  ],
+  "additionalProperties": false
+}

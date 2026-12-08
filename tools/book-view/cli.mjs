@@ -1,7 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
 import {
+  biographyFormat,
   identifier,
   parseManifest,
   sha256,
@@ -13,10 +15,11 @@ import { developmentBucket } from "./development.mjs";
 
 const args = process.argv.slice(2);
 const development = args[0] === "--development";
-const [action, book, edition, argument] = development ? args.slice(1) : args;
+const [action, book, edition, argument, nativeDirectory, bookSource] =
+  development ? args.slice(1) : args;
 const read = async (path) => JSON.parse(await readFile(path, "utf8"));
 const registration = await read("packages/release-model/src/viewBooks.json");
-async function declared(directory) {
+async function declared(directory, native) {
   const readUtf8 = async (path) =>
     new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
       await readFile(path),
@@ -25,13 +28,56 @@ async function declared(directory) {
   const manifest = parseManifest(JSON.parse(body));
   const readSection = (id) =>
     readUtf8(join(directory, "sections", identifier.parse(id) + ".json"));
-  if (manifest.origin !== "book-declaration")
+  const readResource = (name) => readUtf8(join(directory, name));
+  if (
+    manifest.origin !== "book-declaration" &&
+    manifest.formatVersion !== biographyFormat
+  )
     throw Error("Expected producer declaration");
-  await validatePackage(body, readSection);
-  return { body, manifest, readSection };
+  const capturedDigest = await sha256(body);
+  const verifyNative = (sourceDirectory, sourceDigest) => {
+    if (Boolean(sourceDirectory) !== Boolean(sourceDigest))
+      throw Error(
+        "Supply the canonical source checkout and reviewed binding digest together",
+      );
+    if (!native)
+      throw Error(
+        "Supply the original public native corpus directory for biography verification",
+      );
+    return execFileSync(
+      process.env.PYTHON || "python",
+      [
+        "scripts/prepare_biography_view.py",
+        "--verify-binding",
+        ...(sourceDirectory
+          ? ["--book-source", sourceDirectory, "--binding-sha256", sourceDigest]
+          : []),
+        "--manifest-sha256",
+        capturedDigest,
+        native,
+        directory,
+      ],
+      { encoding: "utf8" },
+    ).trim();
+  };
+  return { body, manifest, readSection, readResource, verifyNative };
 }
-if (action === "validate" && book && !edition) {
-  const { manifest } = await declared(book);
+if (action === "validate" && book && !bookSource) {
+  const { manifest, body, readSection, readResource, verifyNative } =
+    await declared(book, edition);
+  if (
+    manifest.formatVersion === biographyFormat &&
+    (!argument || !nativeDirectory)
+  )
+    throw Error(
+      "Biography validation requires the canonical source and reviewed binding digest",
+    );
+  if (
+    manifest.formatVersion === biographyFormat &&
+    verifyNative(argument, nativeDirectory) !== manifest.corpusManifestSha256
+  )
+    throw Error("Unverified biography corpus");
+  await validatePackage(body, readSection, readResource);
   console.log(
     "Validated declaration",
     manifest.book,
@@ -55,7 +101,7 @@ if (action === "validate" && book && !edition) {
       identifier.parse(edition);
       let candidate;
       if (argument) {
-        candidate = await declared(argument);
+        candidate = await declared(argument, nativeDirectory);
         const pin = await read(
           `evidence/releases/${book}.${edition}.view-pin.json`,
         );
@@ -67,9 +113,23 @@ if (action === "validate" && book && !edition) {
           candidate.manifest.book !== book ||
           candidate.manifest.edition !== edition ||
           pin.repository !== candidate.manifest.source.repository ||
-          pin.sourceCommit !== candidate.manifest.source.commit
+          pin.sourceCommit !== candidate.manifest.source.commit ||
+          (candidate.manifest.formatVersion === biographyFormat &&
+            pin.corpusId !== candidate.manifest.corpusId) ||
+          (candidate.manifest.formatVersion === biographyFormat &&
+            pin.corpusManifestSha256 !==
+              candidate.manifest.corpusManifestSha256)
         )
           throw Error("Declaration does not match reviewed release pin");
+        if (candidate.manifest.formatVersion === biographyFormat) {
+          if (!pin.sourceBindingSha256)
+            throw Error(
+              "Biography intake requires a reviewed canonical source binding",
+            );
+          const verifyNative = candidate.verifyNative;
+          candidate.verifyNative = () =>
+            verifyNative(bookSource, pin.sourceBindingSha256);
+        }
       } else {
         if (book !== "sahih-al-bukhari")
           throw Error("A reviewed producer declaration is required");

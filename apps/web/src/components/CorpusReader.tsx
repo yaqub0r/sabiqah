@@ -1,4 +1,10 @@
 import {
+  biographyApi,
+  biographyReturnTo,
+  biographyRoot,
+  biographyEdition,
+} from "../lib/biography-edition";
+import {
   parseReviewCorpusIndex,
   parseReviewCorpusSection,
   normalizeHonorificSearch,
@@ -179,10 +185,9 @@ function sectionLinks(index: ReviewCorpusIndex, volume: number): SectionLink[] {
     return {
       id,
       volume,
-      label:
-        volume === 8 && pageRange
-          ? `Pages ${Number(pageRange[1])}–${Number(pageRange[2])}`
-          : "Selected translated passages",
+      label: pageRange
+        ? `Pages ${Number(pageRange[1])}–${Number(pageRange[2])}`
+        : "Selected translated passages",
       itemCount: items.length,
     };
   });
@@ -394,6 +399,15 @@ function ReadingRecord({
               ? `Entry ${item.printedEntryNumber}`
               : "Translated passage"}
             {pages.length > 0 && ` · p. ${pages.join("–")}`}
+            {biographyEdition() && (
+              <>
+                {" "}
+                ·{" "}
+                <a href={biographyRoot() + "#" + encodeURIComponent(item.id)}>
+                  Cite this edition
+                </a>
+              </>
+            )}
           </p>
           <div>
             <h3
@@ -523,7 +537,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
     setHideRead(params.get("reading") === "unread");
     setSelectedSectionId(params.get("section") ?? "");
 
-    fetch("/api/corpus/al-isabah/index", { credentials: "same-origin" })
+    fetch(biographyApi("/api/corpus/al-isabah/index"), {
+      credentials: "same-origin",
+    })
       .then(async (response) => {
         if (!response.ok)
           throw new Error("The public table of contents could not be loaded.");
@@ -568,7 +584,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   }, [scrollToRequestedAnchor]);
 
   useEffect(() => {
-    fetch("/api/corpus/al-isabah/reviews", { credentials: "same-origin" })
+    fetch(biographyApi("/api/corpus/al-isabah/reviews"), {
+      credentials: "same-origin",
+    })
       .then(async (response) => {
         if (!response.ok)
           throw new Error("Human review state could not be loaded.");
@@ -586,7 +604,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
 
   useEffect(() => {
     if (session !== "active" && session !== "limited") return;
-    fetch("/api/corpus/al-isabah/progress", { credentials: "same-origin" })
+    fetch(biographyApi("/api/corpus/al-isabah/progress"), {
+      credentials: "same-origin",
+    })
       .then(async (response) => {
         if (!response.ok)
           throw new Error("Reading progress could not be loaded.");
@@ -628,7 +648,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
     const controller = new AbortController();
     setSection(undefined);
     fetch(
-      `/api/corpus/al-isabah/sections/${encodeURIComponent(selectedSectionId)}`,
+      biographyApi(
+        `/api/corpus/al-isabah/sections/${encodeURIComponent(selectedSectionId)}`,
+      ),
       { credentials: "same-origin", signal: controller.signal },
     )
       .then(async (response) => {
@@ -754,7 +776,10 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
       {session === "anonymous" && (
         <details className="reviewer-invitation">
           <summary>Have an invitation to review or correct the text?</summary>
-          <CorpusAccess siteKey={siteKey} returnTo="/works/al-isabah/" />
+          <CorpusAccess
+            siteKey={siteKey}
+            returnTo={biographyReturnTo("/works/al-isabah/")}
+          />
         </details>
       )}
       {session === "limited" && (

@@ -1,3 +1,4 @@
+import { biographyApi } from "../lib/biography-edition";
 import { useState } from "react";
 
 export interface TranslationReviewState {
@@ -53,7 +54,9 @@ export function TranslationApproval({
     setError("");
     try {
       const response = await fetch(
-        `/api/corpus/al-isabah/reviews/${encodeURIComponent(itemId)}`,
+        biographyApi(
+          `/api/corpus/al-isabah/reviews/${encodeURIComponent(itemId)}`,
+        ),
         {
           method: "POST",
           credentials: "same-origin",
@@ -87,7 +90,9 @@ export function TranslationApproval({
     setError("");
     try {
       const response = await fetch(
-        `/api/corpus/al-isabah/progress/${encodeURIComponent(itemId)}`,
+        biographyApi(
+          `/api/corpus/al-isabah/progress/${encodeURIComponent(itemId)}`,
+        ),
         {
           method: hasRead ? "DELETE" : "PUT",
           credentials: "same-origin",

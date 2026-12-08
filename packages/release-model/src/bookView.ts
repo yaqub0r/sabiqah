@@ -73,6 +73,31 @@ export const manifestSchema = z.strictObject({
   formatVersion: z.literal(formatVersion),
   ...fields,
 });
+export const biographyFormat = "1.1.0";
+export const biographyManifestSchema = z.strictObject({
+  ...fields,
+  formatVersion: z.literal(biographyFormat),
+  view: z.literal("biography"),
+  profile: z.literal("review-corpus-5.0.0"),
+  corpusId: identifier,
+  corpusManifestSha256: digest,
+  resources: z.strictObject({
+    index: digest,
+    summary: digest,
+    exclusions: digest,
+  }),
+  itemGroups: z
+    .array(
+      z.strictObject({ id: z.string().regex(/^[a-f0-9]{2}$/), sha256: digest }),
+    )
+    .min(1)
+    .max(256),
+});
+export type BiographyManifest = z.infer<typeof biographyManifestSchema>;
+export function selectionKey(book: string) {
+  // Preserve the native Al-Isabah ingestion pointer throughout migration.
+  return `public-corpora/${identifier.parse(book)}/${book === "al-isabah" ? "view-current" : "current"}.json`;
+}
 const legacyManifestSchema = z.strictObject({
   ...fields,
   formatVersion: z.literal(legacyFormat),
@@ -82,17 +107,32 @@ const legacyManifestSchema = z.strictObject({
 });
 export type ViewManifest =
   | z.infer<typeof manifestSchema>
-  | z.infer<typeof legacyManifestSchema>;
+  | z.infer<typeof legacyManifestSchema>
+  | BiographyManifest;
 export type ViewSection = z.infer<typeof sectionSchema>;
 export type ViewEntry = z.infer<typeof entrySchema>;
 export function parseManifest(input: unknown): ViewManifest {
-  const manifest = z.union([manifestSchema, legacyManifestSchema]).parse(input);
+  const manifest = z
+    .union([manifestSchema, legacyManifestSchema, biographyManifestSchema])
+    .parse(input);
   for (const list of [manifest.sections, manifest.about]) {
     if (new Set(list.map((x) => x.id)).size !== list.length)
       throw Error("Duplicate section identity");
   }
   if (manifest.sections.some((x) => ["about", "editions"].includes(x.id)))
     throw Error("Reserved section identity");
+  if (
+    manifest.book === "al-isabah" &&
+    manifest.formatVersion !== biographyFormat
+  )
+    throw Error("Al-Isabah requires a cohort-aware biography declaration");
+  if (
+    manifest.formatVersion === biographyFormat &&
+    (manifest.edition === manifest.corpusId ||
+      new Set(manifest.itemGroups.map((group) => group.id)).size !==
+        manifest.itemGroups.length)
+  )
+    throw Error("Invalid biography edition or item groups");
   return manifest;
 }
 export function editionPrefix(book: string, edition: string) {

@@ -31,9 +31,15 @@ describe("edition routing", () => {
   it("leaves unregistered books and the transition fallback intact", async () => {
     const { bucket, get } = storage({});
     expect(
-      await readBookPage(request("/works/al-isabah/"), bucket, assets),
+      await readBookPage(request("/works/unknown/"), bucket, assets),
     ).toBeNull();
     expect(get).not.toHaveBeenCalled();
+    expect(
+      await readBookPage(request("/works/al-isabah/"), bucket, assets),
+    ).toBeNull();
+    expect(get).toHaveBeenCalledWith(
+      "public-corpora/al-isabah/view-current.json",
+    );
     expect(await readBookPage(request(path + "/"), bucket, assets)).toBeNull();
     expect(get).toHaveBeenCalledWith(
       "public-corpora/" + book + "/current.json",
