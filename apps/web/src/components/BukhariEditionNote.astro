@@ -1,0 +1,10 @@
+---
+import { bukhari } from "../lib/bukhari";
+const { "human-reviewed": reviewed, unreviewed } = bukhari.manifest.reviewCounts;
+---
+
+<p class="book-edition-note">
+  Public working edition · Human scholarly review: {reviewed.toLocaleString("en-US")} of {(reviewed + unreviewed).toLocaleString("en-US")} records.
+  Text-only source; page references are not scan-verified.{" "}
+  <a href="/works/sahih-al-bukhari/about/">About this book, sources, and reuse</a>.
+</p>

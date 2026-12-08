@@ -1,16 +1,27 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
-const base = process.env.BUKHARI_BASE_URL || "http://127.0.0.1:4322";
 const output = resolve(
   process.env.BUKHARI_VISUAL_OUTPUT || ".runtime/visual-qa/bukhari",
 );
 const source = JSON.parse(
   await readFile(".runtime/bukhari-reader.json", "utf8"),
 );
+const isabahSource = JSON.parse(
+  await readFile("evidence/source-authorities/al-isabah.v1.json", "utf8"),
+);
+const overviewPages = [
+  ["/", "home"],
+  ["/works/", "books"],
+  ["/works/sahih-al-bukhari/", "overview"],
+  ["/works/al-isabah/", "isabah-reader"],
+  ["/works/sahih-al-bukhari/about/", "bukhari-about"],
+  ["/works/al-isabah/about/", "isabah-about"],
+];
 const groups = new Map();
 for (const record of source.records) {
   if (!groups.has(record.bookSection)) groups.set(record.bookSection, []);
@@ -24,24 +35,22 @@ const disclosures = source.records.reduce(
   0,
 );
 await mkdir(output, { recursive: true });
-const server = process.env.BUKHARI_BASE_URL
-  ? null
-  : spawn(
-      process.execPath,
-      [
-        resolve("apps/web/node_modules/astro/bin/astro.mjs"),
-        "preview",
-        "--host",
-        "127.0.0.1",
-        "--port",
-        "4322",
-      ],
-      {
-        cwd: resolve("apps/web"),
-        stdio: "ignore",
-        env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" },
-      },
-    );
+// Own an in-process preview on an available port. The CLI can reuse or detach
+// a background server in an agent environment, testing the wrong checkout.
+let server;
+if (!process.env.BUKHARI_BASE_URL) {
+  process.env.ASTRO_TELEMETRY_DISABLED = "1";
+  const requireWeb = createRequire(resolve("apps/web/package.json"));
+  const { preview } = await import(
+    pathToFileURL(requireWeb.resolve("astro")).href
+  );
+  server = await preview({
+    root: resolve("apps/web"),
+    server: { host: "127.0.0.1", port: 0 },
+    logLevel: "error",
+  });
+}
+const base = process.env.BUKHARI_BASE_URL || `http://127.0.0.1:${server.port}`;
 let browser;
 let activePage;
 const results = [];
@@ -75,16 +84,39 @@ try {
     activePage = page;
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // The static preview has no Worker API. Keep the reader's unavailable
+    // state deterministic while checking its surrounding book navigation.
+    if (!process.env.BUKHARI_BASE_URL) {
+      await page.route("**/api/**", (route) =>
+        route.fulfill({ status: 503, json: { error: "Visual fixture" } }),
+      );
+    }
     async function geometry(label, capture = true) {
       const issues = await page.evaluate(() => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth + 1)
           problems.push("Page overflow");
         for (const el of document.querySelectorAll(
-          ".book-card, .bukhari-bilingual p, .bukhari-evidence[open], .site-header",
+          ".book-card, .book-navigation, .book-edition-note, .book-about-content, .book-about h1, .bukhari-bilingual p, .bukhari-evidence[open], .site-header",
         )) {
           if (el.getClientRects().length && el.scrollWidth > el.clientWidth + 2)
             problems.push(`Clipped content: ${el.className}`);
+        }
+        for (const nav of document.querySelectorAll(".book-navigation")) {
+          const links = [...nav.querySelectorAll("a")];
+          for (let i = 0; i < links.length; i++) {
+            for (const other of links.slice(i + 1)) {
+              const a = links[i].getBoundingClientRect();
+              const b = other.getBoundingClientRect();
+              if (
+                a.left < b.right - 1 &&
+                a.right > b.left + 1 &&
+                a.top < b.bottom - 1 &&
+                a.bottom > b.top + 1
+              )
+                problems.push("Book navigation links overlap");
+            }
+          }
         }
         for (const el of document.querySelectorAll(".bukhari-bilingual")) {
           const [english, arabic] = el.children;
@@ -104,20 +136,22 @@ try {
         await page.screenshot({ path: `${output}/${width}-${label}.png` });
       assert.deepEqual(issues, [], `${width}: ${label}`);
     }
-    for (const [path, label] of [
-      ["/", "home"],
-      ["/works/", "books"],
-      ["/works/sahih-al-bukhari/", "overview"],
-    ]) {
+    for (const [path, label] of overviewPages) {
       const response = await page.goto(base + path);
       assert.equal(response.status(), 200);
       await page.evaluate(() => document.fonts.ready);
-      assert(
-        (await page.locator('a[href="/works/sahih-al-bukhari/"]').count()) >
-          0 || label === "overview",
-      );
-      if (label !== "overview")
-        assert((await page.locator('a[href="/works/al-isabah/"]').count()) > 0);
+      assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+      if (label === "home" || label === "books") {
+        for (const book of ["al-isabah", "sahih-al-bukhari"]) {
+          assert(
+            (await page.locator(`main a[href="/works/${book}/"]`).count()) > 0,
+          );
+          assert.equal(
+            await page.locator(`main a[href="/works/${book}/about/"]`).count(),
+            1,
+          );
+        }
+      }
       if (label === "overview") {
         assert.deepEqual(
           await page
@@ -130,13 +164,116 @@ try {
             ),
           sectionLinks,
         );
+        assert.equal(await page.locator(".bukhari-release-notice").count(), 0);
+        assert.equal(
+          await page
+            .locator(
+              '.book-edition-note a[href="/works/sahih-al-bukhari/about/"]',
+            )
+            .count(),
+          1,
+        );
+      }
+      if (label === "isabah-reader") {
+        assert.equal(
+          await page
+            .locator('.book-navigation a[href="/works/al-isabah/about/"]')
+            .count(),
+          1,
+        );
+        assert.equal(
+          await page
+            .getByText(
+              "This public working edition replaces restricted Arabic",
+              { exact: false },
+            )
+            .count(),
+          0,
+        );
+        assert(
+          (await page.locator(".book-edition-note").innerText()).includes(
+            "not scan-verified",
+          ),
+        );
+      }
+      if (label === "bukhari-about") {
+        const text = (await page.locator("main").innerText()).replace(
+          /\s+/g,
+          " ",
+        );
+        const { rights, sourceAuthority } = source.manifest.proposal;
+        for (const value of [
+          rights.attribution,
+          rights.arabicBasis,
+          rights.residualRisk,
+          sourceAuthority.edition,
+          ...sourceAuthority.limitations,
+          ...rights.excludedMaterial,
+        ]) {
+          assert(
+            text.includes(value.replace(/\s+/g, " ")),
+            "About page lost a released rights/source disclosure",
+          );
+        }
+        for (const license of ["by", "by-nc-sa"]) {
+          assert(
+            (await page
+              .locator(
+                `main a[href="https://creativecommons.org/licenses/${license}/4.0/"]`,
+              )
+              .count()) > 0,
+          );
+        }
+        assert.equal(
+          await page.locator(`main a[href="${source.releaseUrl}"]`).count(),
+          1,
+        );
+      }
+      if (label === "isabah-about") {
+        assert.equal(
+          await page
+            .locator(`main a[href="${isabahSource.machineText.sourceUrl}"]`)
+            .count(),
+          1,
+        );
+        assert.equal(
+          await page
+            .locator(
+              `main a[href="${isabahSource.facsimileAuthority.volumes[0].viewerUrl}"]`,
+            )
+            .count(),
+          1,
+        );
+        assert(
+          (await page.locator("main").innerText()).includes(
+            isabahSource.sourceBinding.limitation,
+          ),
+        );
       }
       await geometry(label);
-      if (label === "overview") {
-        const notice = page.locator(".bukhari-release-notice");
-        await notice.locator("summary").click();
-        assert(await notice.evaluate((element) => element.open));
-        await geometry("release-details");
+      if (label.endsWith("-about")) {
+        await page.screenshot({
+          path: `${output}/${width}-${label}-full.png`,
+          fullPage: true,
+        });
+        const returnLink = page.getByRole("link", {
+          name: "Return to reading",
+          exact: true,
+        });
+        await returnLink.focus();
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Shift+Tab");
+        assert(
+          await returnLink.evaluate(
+            (el) =>
+              el === document.activeElement &&
+              getComputedStyle(el).outlineStyle !== "none",
+          ),
+        );
+        await geometry(`${label}-keyboard`);
+        const target = await returnLink.getAttribute("href");
+        await page.keyboard.press("Enter");
+        await page.waitForURL(base + target);
       }
     }
     for (const [index, [section, records]] of [...groups.entries()].entries()) {
@@ -145,6 +282,14 @@ try {
       const response = await page.goto(base + path);
       assert.equal(response.status(), 200);
       await page.evaluate(() => document.fonts.ready);
+      assert.equal(
+        await page
+          .locator(
+            '.book-edition-note a[href="/works/sahih-al-bukhari/about/"]',
+          )
+          .count(),
+        1,
+      );
       assert.doesNotMatch(
         await page.getByRole("heading", { level: 1 }).textContent(),
         /^\s*\(?\s*\d+(?:\.|\s)/,
@@ -293,7 +438,9 @@ try {
     results.push({
       width,
       height,
-      pages: 3 + groups.size,
+      pages: overviewPages.length + groups.size,
+      bookAboutNavigation: true,
+      repositoryDisclosures: true,
       textParity: true,
       disclosures,
       stableLinks: true,
@@ -311,7 +458,7 @@ try {
     ),
   );
   console.log(
-    `Bukhari presentation passed: ${3 + groups.size} pages at 3 viewports, all ${source.records.length} records and ${disclosures} disclosures preserved.`,
+    `Book presentation passed: ${overviewPages.length + groups.size} pages at 3 viewports, all ${source.records.length} records and ${disclosures} disclosures preserved.`,
   );
 } catch (error) {
   if (activePage && !activePage.isClosed()) {
@@ -332,5 +479,5 @@ try {
   throw error;
 } finally {
   await browser?.close();
-  server?.kill();
+  await server?.stop();
 }

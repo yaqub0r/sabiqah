@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import BukhariAbout from "../../../components/BukhariAbout.astro";
+import { bukhari, bukhariSections } from "../../../lib/bukhari";
+
+const { completeWork, numberedReportCount } = bukhari.manifest.proposal.scope;
+---
+
+<BaseLayout title="About Sahih al-Bukhari" description="The pinned release, Arabic source, working English, and reuse terms behind Sabiqah’s Sahih al-Bukhari edition.">
+  <article class="shell book-about">
+    <p class="breadcrumb"><a href="/works/">All books</a> / <a href="/works/sahih-al-bukhari/">Sahih al-Bukhari</a> / About</p>
+    <header>
+      <p class="eyebrow">Hadith collection · about this edition</p>
+      <h1>About Sahih al-Bukhari</h1>
+      <p class="book-about-arabic" lang="ar" dir="rtl">صحيح البخاري</p>
+      <p class="lede">Muhammad ibn Ismail al-Bukhari’s collection, presented in Arabic and working English from the book repository’s pinned public release.</p>
+      <nav class="book-navigation" aria-label="Sahih al-Bukhari book navigation">
+        <a class="button" href="/works/sahih-al-bukhari/">Read Sahih al-Bukhari</a>
+      </nav>
+    </header>
+    <div class="book-about-content">
+      <section aria-labelledby="working-edition">
+        <h2 id="working-edition">A public working edition</h2>
+        <p>This {completeWork ? "complete" : "partial"} collection contains {numberedReportCount} numbered report occurrences across {bukhariSections.length} reading sections. Working English and project-authored notes accompany the classical Arabic. Public availability does not imply human scholarly approval.</p>
+        <p>Each record keeps its source identity, review state, and released uncertainty disclosures. Text and editorial decisions belong to the book’s repository; Sabiqah provides the reading presentation.</p>
+      </section>
+      <BukhariAbout />
+      <section aria-labelledby="repository-records">
+        <h2 id="repository-records">Repository records and corrections</h2>
+        <p>The source, rights, exclusions, and review totals above come from the same verified release manifest used by the reader.</p>
+        <ul>
+          <li><a href="https://github.com/yaqub0r/sabiqah/blob/main/docs/attribution/sahih-al-bukhari.md">Attribution and material rights</a></li>
+          <li><a href={`https://github.com/yaqub0r/sabiqah/blob/main/evidence/releases/${bukhari.manifest.releaseId}.pin.json`}>Reviewed release pin</a></li>
+          <li><a href="https://github.com/yaqub0r/sahih-al-bukhari/issues">Discuss corrections in the book repository</a></li>
+        </ul>
+        <p>Include the release and stable source unit when reporting a concern.</p>
+      </section>
+    </div>
+    <nav class="book-navigation" aria-label="Return to Sahih al-Bukhari">
+      <a class="button secondary" href="/works/sahih-al-bukhari/">Return to reading</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </article>
+</BaseLayout>
