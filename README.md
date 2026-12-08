@@ -1,6 +1,8 @@
 # Sabiqah
 
-Sabiqah is a bilingual reader for scholarly Islamic books. Read Arabic alongside working English translations, inspect the source behind an entry, and see its review status. Each book project publishes its own edition and decides which corrections enter the next release.
+Sabiqah is a reader for scholarly works in the original language and in translation. Its first books come from the medieval Arabic literary tradition. Read the Arabic alongside a working English translation, follow an entry back to its sources, and see its review status.
+
+The project welcomes scholarly works from other languages and traditions. Each book project publishes its own editions and decides which corrections enter the next release.
 
 **Open the development reader:** [Al-Isabah](https://dev.sabiqah.org/works/al-isabah/) · [Sahih al-Bukhari](https://dev.sabiqah.org/works/sahih-al-bukhari/)
 

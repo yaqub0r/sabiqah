@@ -6,9 +6,10 @@ Tracking issue: [#12](https://github.com/yaqub0r/sabiqah/issues/12)
 
 ## Decision
 
-Sabiqah is the public reader and collaborative-review application. Al-Isabah
-and future book repositories own canonical scholarly data, evidence, pull
-requests, and versioned releases. Private downstream products consume pinned
+Sabiqah is the public reader and collaborative-review application. Its first
+collections, Al-Isabah and Sahih al-Bukhari, pair Arabic texts with English
+translations. Each book repository owns its canonical scholarly data, evidence,
+pull requests, and versioned releases. Private downstream products consume pinned
 releases rather than Sabiqah's operational database; public documentation does
 not identify or describe those private systems.
 
