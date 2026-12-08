@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import BukhariNotice from "../../../components/BukhariNotice.astro";
+import BukhariEditionNote from "../../../components/BukhariEditionNote.astro";
 import { bukhari, bukhariSections } from "../../../lib/bukhari";
 
 const { completeWork, numberedReportCount } = bukhari.manifest.proposal.scope;
@@ -13,10 +13,9 @@ const { completeWork, numberedReportCount } = bukhari.manifest.proposal.scope;
     <h1>Sahih al-Bukhari</h1>
     <p class="lede" lang="ar" dir="rtl">صحيح البخاري</p>
     <p class="lede">{completeWork ? "Complete collection" : "Partial collection"} · {numberedReportCount} numbered reports across {bukhariSections.length} sections.</p>
+    <BukhariEditionNote />
     <nav class="book-grid" aria-label="Sahih al-Bukhari reading sections">
       {bukhariSections.map(section => <a class="book-card" href={`/works/sahih-al-bukhari/${section.id}/`}><h2>{section.title}</h2><p>{section.records.length} records · Arabic and English</p></a>)}
     </nav>
-    <BukhariNotice />
-    <p><a href="https://github.com/yaqub0r/sahih-al-bukhari/issues">Discuss corrections in the book repository</a>. Include the release and stable source unit when reporting a concern.</p>
   </section>
 </BaseLayout>

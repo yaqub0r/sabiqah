@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import BukhariRecord from "../../../components/BukhariRecord.astro";
+import BukhariEditionNote from "../../../components/BukhariEditionNote.astro";
 import { bukhariSections } from "../../../lib/bukhari";
 
 export function getStaticPaths() {
@@ -30,6 +31,7 @@ const reportLinks = reports.map(({ number, sourceUnitId }) => {
   <section class="shell bukhari-reader">
     <p class="breadcrumb"><a href="/works/">All books</a> / <a href="/works/sahih-al-bukhari/">Sahih al-Bukhari</a></p>
     <h1>{section.title}</h1>
+    <BukhariEditionNote />
     <details class="bukhari-evidence bukhari-sections">
       <summary>Reading sections</summary>
       <nav class="bukhari-section-nav" aria-label="Reading sections">{bukhariSections.map(item => <a href={`/works/sahih-al-bukhari/${item.id}/`} aria-current={item.id === section.id ? "page" : undefined}>{item.title}</a>)}</nav>

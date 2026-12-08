@@ -5,18 +5,23 @@ const { "human-reviewed": reviewed, unreviewed } = bukhari.manifest.reviewCounts
 const hasGraphs = bukhari.records.some(record => record.isnad);
 ---
 
-<details class="bukhari-evidence bukhari-release-notice">
-  <summary>Source, rights, and release limitations</summary>
+<section aria-labelledby="sources-and-rights">
+  <h2 id="sources-and-rights">Sources and reuse</h2>
   <p>{rights.attribution}</p>
   <p>Original English and project-authored structure and notes: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. OpenITI corpus notice: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. These apply to different contributions; the English license does not relicense third-party material.</p>
   <p>{rights.arabicBasis}</p>
   <p>{rights.residualRisk}</p>
   <p>Source edition: {sourceAuthority.edition}</p>
   <ul>{sourceAuthority.limitations.map(limitation => <li>{limitation}</li>)}</ul>
-  <h3>Excluded material</h3>
+</section>
+<section aria-labelledby="excluded-material">
+  <h2 id="excluded-material">Excluded material</h2>
   <ul>{rights.excludedMaterial.map(material => <li>{material}</li>)}</ul>
+</section>
+<section aria-labelledby="review-and-release">
+  <h2 id="review-and-release">Review and release</h2>
   <p>Sabiqah presents the released text in bilingual reading sections with expandable source details.</p>
   {hasGraphs && <p>Transmission paths describe the structure of the printed text. Chain authentication is outside the scope of the release.</p>}
   <p>Human scholarly review covers {reviewed} of {reviewed + unreviewed} records.</p>
   <p>Release: <a href={bukhari.releaseUrl}>{bukhari.manifest.releaseId}</a>. <a href={`https://github.com/yaqub0r/sahih-al-bukhari/tree/${bukhari.manifest.repositoryCommit}`}>View the pinned book repository</a>.</p>
-</details>
+</section>

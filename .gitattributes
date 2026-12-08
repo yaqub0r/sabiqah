@@ -1,3 +1,6 @@
+# Keep text identical across platforms so local formatting checks match CI.
+* text=auto eol=lf
+
 # These release members carry raw byte checksums. Git must not rewrite their
 # line endings on Windows; doing so changes the release under verification.
 fixtures/releases/al-isabah-v2-synthetic/** -text

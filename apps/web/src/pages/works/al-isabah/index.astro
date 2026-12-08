@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { CorpusReader } from "../../../components/CorpusReader";
+import { alIsabahSource } from "../../../lib/al-isabah-source";
 
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
@@ -17,31 +18,14 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       </div>
       <span class="badge warning">Canonical promotion blocked</span>
     </div>
-    <p class="issue-banner">
-      This public working edition replaces restricted Arabic with a pinned,
-      licensed source and excludes unapproved modern apparatus. Every aligned
-      book entry includes publicly consumable working English and remains
-      clearly distinguished from human-reviewed or canonical text. Honorific
-      and source-wording questions remain visible as review evidence. Legacy
-      contextual passages remain excluded pending approved public-source
-      alignment. Restricted comparison evidence is never shown here.
+    <p class="book-edition-note">
+      Working English · Human scholarly review is ongoing.
+      Arabic: <a href={alIsabahSource.machineText.sourceUrl}>OpenITI</a>{" "}
+      (<a href={alIsabahSource.machineText.license.url}>CC BY-NC-SA 4.0</a>).
+      Page references are not scan-verified.
     </p>
-    <p>
-      Arabic source: <a
-        href="https://github.com/OpenITI/0875AH/blob/5835c183b8bbf4ea454d5c1be2b168b669403771/data/0852IbnHajarCasqalani/0852IbnHajarCasqalani.IsabaFiTamyiz/0852IbnHajarCasqalani.IsabaFiTamyiz.JK000533-ara1.mARkdown"
-        >OpenITI JK000533</a
-      >, used under <a
-        href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-        >CC BY-NC-SA 4.0</a
-      >. Sabiqah removes structural markup and modern paratext, applies the
-      documented honorific typography, and pairs eligible records with their
-      working English translation. The independent <a
-        href="https://sites.dlib.nyu.edu/viewer/books/uaena_aco000081/1"
-        >Arabic Collections Online facsimile</a
-      > is a different public-domain edition; OpenITI page markers are not
-      represented as scan-verified citations.
-    </p>
-    <nav class="surface-navigation" aria-label="Al-Isabah tools">
+    <nav class="book-navigation" aria-label="Al-Isabah tools">
+      <a href="/works/al-isabah/about/">About this book, sources, and reuse</a>
       <a href="/works/al-isabah/coverage/">View the live coverage dashboard</a>
     </nav>
     <CorpusReader client:load siteKey={siteKey} />
