@@ -1,83 +1,44 @@
 # Sabiqah
 
-Sabiqah is the reader, review, storage, and presentation application for open
-scholarly Islamic editions. It verifies and ingests immutable book releases,
-preserves consumer-side provenance and rights controls, manages private
-research evidence and application state, and presents release content. It
-begins with the Al-Isabah edition while remaining independent of any single
-work.
+Sabiqah is a bilingual reader for scholarly Islamic books. Read Arabic alongside working English translations, inspect the source behind an entry, and see its review status. Each book project publishes its own edition and decides which corrections enter the next release.
 
-Sabiqah does not treat public availability as permission to reproduce or
-redistribute material. Research witnesses that are not approved for public
-release remain outside public repositories and deployment artifacts. See the
-[content-governance operating model](docs/architecture/content-governance.md)
-for repository responsibilities and trust boundaries.
+**Open the development reader:** [Al-Isabah](https://dev.sabiqah.org/works/al-isabah/) · [Sahih al-Bukhari](https://dev.sabiqah.org/works/sahih-al-bukhari/)
 
-## Licensing and public boundary
+## Book delivery architecture
 
-Sabiqah software is licensed under the
-[PolyForm Noncommercial License 1.0.0](LICENSE.md). Any legacy
-Sabiqah-authored translations and other intentionally published scholarly
-content are licensed under [CC BY-NC-SA 4.0](CONTENT-LICENSE.md). Canonical book
-repositories govern new translation authorship and release terms. Third-party
-materials retain their existing terms, and private research evidence is
-neither published nor licensed. See [NOTICE.md](NOTICE.md) for the complete
-boundary.
+Sabiqah owns the viewing protocol and implements it in the reader. Each book repository owns its text, translation, attribution, review history, and reuse terms. The shared design lets a book declare its structure so the reader can present biographies and hadith in layouts suited to each.
 
-## Repository status
+```mermaid
+flowchart TD
+    A["Book repository publishes a versioned edition"] --> B["Shared importer verifies the edition"]
+    B --> C["Cloudflare R2 retains verified editions by book"]
+    C --> D["Sabiqah opens the active or cited edition"]
+```
 
-The Cloudflare foundation and R2 bootstrap are complete. The first development
-beta is live at [dev.sabiqah.org](https://dev.sabiqah.org) from reviewed `main`
-commits: an Astro reader, a Decap-independent React review editor, and a
-Cloudflare Worker for enrollment and reviewer evidence. [Issue
-#12](https://github.com/yaqub0r/sabiqah/issues/12) tracks final beta verification;
-production remains protected and undeployed.
+For ordinary reading, Sabiqah selects the book’s active edition. For an edition-specific citation, it selects the named edition and entry. Rolling back a book changes its active edition while preserving citations, the viewer deployment, and every other book’s selection. [Architecture decision and acceptance criteria](https://github.com/yaqub0r/sabiqah/issues/191)
 
-- Bootstrap issue: [#1](https://github.com/yaqub0r/sabiqah/issues/1)
-- Cloud architecture: [`docs/architecture/cloud-foundation.md`](docs/architecture/cloud-foundation.md)
-- Access model: [`docs/security/access-model.md`](docs/security/access-model.md)
-- Credential rotation: [`docs/operations/credential-rotation.md`](docs/operations/credential-rotation.md)
-- Private evidence ingestion: [`docs/operations/private-evidence-ingestion.md`](docs/operations/private-evidence-ingestion.md)
-- Secret-handling policy: [`SECURITY.md`](SECURITY.md)
-- Application architecture: [`docs/architecture/application-platform.md`](docs/architecture/application-platform.md)
-- Content-governance model: [`docs/architecture/content-governance.md`](docs/architecture/content-governance.md)
-- Repository contracts: [`docs/contracts/INDEX.md`](docs/contracts/INDEX.md)
-- Book release contract: [`docs/architecture/book-release-contract.md`](docs/architecture/book-release-contract.md)
-- Al-Isabah governance compatibility: [`docs/architecture/al-isabah-governance-compatibility.md`](docs/architecture/al-isabah-governance-compatibility.md)
-- Honorific semantics and presentation: [`docs/architecture/honorific-presentation.md`](docs/architecture/honorific-presentation.md)
-- Reviewer access model: [`docs/security/reviewer-access.md`](docs/security/reviewer-access.md)
+Sabiqah’s Git repository holds the viewer code, protocol, release records, and test fixtures. The canonical book repositories publish the full editions. The [hosted Bukhari rollback](https://github.com/yaqub0r/sabiqah/issues/192#issuecomment-7524637308) demonstrates independent selection and permanent citations. [Al-Isabah alignment](https://github.com/yaqub0r/al-isabah/issues/108) tracks the biography view, including attribution and review state for each entry.
 
-## Project boundaries
+### What gets versioned
 
-- **Sabiqah** owns verified release ingestion, private-evidence handling,
-  application review events, storage, provenance and rights display, and the
-  reader/editor presentation.
-- **Al-Isabah** owns its translation policy and profile, formula semantics,
-  source and rights decisions, per-record scholarly review metadata,
-  corrections, canonical dataset, and immutable releases. Sabiqah consumes its
-  [versioned upstream governance reference](docs/architecture/al-isabah-governance-compatibility.md)
-  and does not govern translation execution.
-- Private downstream products may consume pinned scholarly releases without
-  becoming owners of Sabiqah workflows, private evidence, or canonical book
-  content.
-- Restricted research witnesses belong in governed private storage, never in a
-  public Git repository or deployment artifact. Approved public facsimiles and
-  page images belong in versioned object storage rather than Git.
+| What changes     | Who controls it            | Example                                                                                                                                                                                                       |
+| ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Viewer release   | Sabiqah                    | Improving mobile typography can ship on the same protocol with the same book editions.                                                                                                                        |
+| Viewing protocol | Sabiqah                    | The version identifies the fields a book can send and what they mean. A breaking change requires a new major version. Sabiqah adds support before a book adopts it and keeps older citable editions readable. |
+| Book edition     | The canonical book project | A corrected translation produces a new edition and can keep the same protocol version. The earlier citation still identifies the earlier text.                                                                |
 
-## Private evidence storage
+Book maintainers pin the protocol specification and validate their edition against it. The repository template carries that pin for new books. Existing books adopt updates through reviewed changes. [Viewing protocol, schemas, and examples](docs/book-views/v1/README.md) · [Book release contract](docs/architecture/book-release-contract.md)
 
-For workstation-only restricted evidence, read the
-[private-evidence ingestion contract](docs/contracts/private-evidence-ingestion.md)
-and follow the
-[private-evidence ingestion runbook](docs/operations/private-evidence-ingestion.md).
-The supported command is `pnpm evidence:preserve`; it validates the evidence
-manifest, builds a deterministic archive, stores it in private development R2,
-and verifies a downloaded copy by SHA-256.
+## What you can reuse
 
-The command uses the local AWS shared-credentials profile `sabiqah-r2-dev`.
-That name and its permission boundary are public metadata; its credential values
-must remain outside Git, issues, logs, and chat. Do not substitute a GitHub
-Actions or production credential.
+| Material                                  | Applicable terms                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sabiqah software                          | [PolyForm Noncommercial 1.0.0](LICENSE.md) covers the viewer code and associated implementation materials.                                                                                                                                                                                                                                                                                |
+| Al-Isabah edition                         | The book project publishes the current eligible Arabic and English under CC BY-NC-SA 4.0. The underlying medieval work is public domain. Broader commercial reuse of the edition is under review. [Current edition notice](https://github.com/yaqub0r/al-isabah/blob/7f4f8564eef5a9f30ee6dd93133549bc64d14156/SCHOLARLY_CONTENT_RIGHTS.md) · [Attribution](docs/attribution/al-isabah.md) |
+| Sahih al-Bukhari edition                  | CC BY 4.0 permits commercial reuse of the project's original English, structure, and notes with attribution, a license link, and identification of changes. The Arabic transcription carries a separate OpenITI source notice. [Book-owned reuse guidance](https://github.com/yaqub0r/sahih-al-bukhari/blob/229821fb0b58f55b215a744f5f900e6aa69799e6/docs/reuse.md)                       |
+| Legacy Sabiqah-authored scholarly content | The default for intentionally published contributions is [CC BY-NC-SA 4.0](CONTENT-LICENSE.md), subject to more specific notices.                                                                                                                                                                                                                                                         |
+
+Third-party editions, scans, and annotations retain their own terms. Private research evidence is excluded from public releases. [Full notices](NOTICE.md) · [Content governance](docs/architecture/content-governance.md)
 
 ## Local development
 
@@ -101,9 +62,9 @@ to verify and read working bilingual packages locally.
 
 Before opening a pull request, run `pnpm check`.
 
-## Security rule
+## Contributor resources
 
-This public repository may document account aliases, role names, permission
-boundaries, resource names, and access procedures. It must never contain access
-keys, secret keys, passwords, session tokens, MFA seeds, recovery codes, private
-keys, or unredacted secret values.
+- [Repository workflow](AGENTS.md), [design guide](docs/development/design-guide.md), and [contracts](docs/contracts/INDEX.md)
+- [Cloud architecture](docs/architecture/cloud-foundation.md), [access model](docs/security/access-model.md), and [reviewer access](docs/security/reviewer-access.md)
+- [Security policy](SECURITY.md), [credential rotation](docs/operations/credential-rotation.md), and [private evidence ingestion](docs/operations/private-evidence-ingestion.md)
+- [Al-Isabah governance compatibility](docs/architecture/al-isabah-governance-compatibility.md) and [honorific presentation](docs/architecture/honorific-presentation.md)
