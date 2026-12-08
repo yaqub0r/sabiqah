@@ -8,10 +8,12 @@
   },
   "scripts": {
     "build": "pnpm ingest:bukhari && pnpm --filter @sabiqah/web build",
+    "book-view:test": "node tools/book-view/schemas.mjs --check && node --test tools/book-view/store.node-test.mjs",
+    "book-view": "node tools/book-view/cli.mjs",
     "ingest:bukhari": "python scripts/ingest_bukhari_distribution.py",
     "test:bukhari": "python -m unittest discover -s scripts -p test_bukhari_distribution.py",
     "audit:prod": "pnpm audit --prod --audit-level high",
-    "check": "pnpm format:check && pnpm cleanup:test && pnpm contracts:test && pnpm test:bukhari && pnpm evidence:test && pnpm typecheck && pnpm test && pnpm build && pnpm worker:dry-run",
+    "check": "pnpm format:check && pnpm cleanup:test && pnpm contracts:test && pnpm book-view:test && pnpm test:bukhari && pnpm evidence:test && pnpm typecheck && pnpm test && pnpm build && pnpm worker:dry-run",
     "cleanup:generated": "node tools/cleanup-generated.mjs",
     "cleanup:test": "node --test tools/cleanup-generated.node-test.mjs",
     "compatibility:al-isabah": "python scripts/verify_al_isabah_distribution.py",

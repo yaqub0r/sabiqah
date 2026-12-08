@@ -27,6 +27,14 @@ The beta fixture contract lives in `packages/release-model`. It is versioned as
 - visible issues for disputed readings, OCR concerns, and incomplete review;
 - a release ID, source commit, publication time, and repository URL.
 
+## Versioned book views
+
+The [Sabiqah viewing format](../book-views/v1/README.md) binds reading order,
+stable entry identities, edition-specific sources, attribution and a renderer
+version to checksummed assets. The Bukhari adapter consumes previously approved
+immutable releases. Book repositories adopt the versioned specification
+through their own reviewed declarations.
+
 ## Review proposal
 
 The editor emits a proposal, never a rewritten canonical entry. A proposal

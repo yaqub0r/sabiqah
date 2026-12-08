@@ -1,3 +1,4 @@
+import { readBookPage } from "./bookViews";
 import { hmacHex, signPayload, timingSafeEqual, verifyPayload } from "./crypto";
 import {
   exchangeGitHubCode,
@@ -75,6 +76,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith("/works/")) {
+        const page = await readBookPage(request, env.REVIEW_CORPUS, env.ASSETS);
+        if (page) return page;
+      }
       if (url.pathname === "/api/health")
         return json({ ok: true, service: "sabiqah-platform" });
       if (url.pathname === "/api/enrollment/begin" && request.method === "POST")
