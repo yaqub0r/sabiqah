@@ -1,0 +1,10 @@
+---
+import { reuseSection } from "../../../../packages/release-model/src/bookReuse";
+const { book } = Astro.props as { book: "al-isabah" | "sahih-al-bukhari" };
+const section= reuseSection(book);
+---
+<section aria-labelledby={section.id}>
+  <h2 id={section.id}>{section.title}</h2>
+  <ul data-book-reuse-points>{section.items.map(text => <li>{text}</li>)}</ul>
+  <p data-book-reuse-links>{section.links.map((link, i) => <>{i > 0 && " · "}<a href={link.url}>{link.label}</a></>)}</p>
+</section>

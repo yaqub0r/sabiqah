@@ -1,3 +1,4 @@
+import { reuseSection } from "../../../packages/release-model/src/bookReuse";
 import type {
   ViewEntry,
   ViewManifest,
@@ -146,11 +147,20 @@ function about(m: ViewManifest, base: string) {
                 ${s.items.map((item) => html`<li>${item}</li>`)}
               </ul>`}
               ${s.links.length > 0 &&
-              html`<ul>
-                ${s.links.map(
-                  (l) => html`<li><a href="${l.url}">${l.label}</a></li>`,
-                )}
-              </ul>`}
+              (s.id === "reuse-and-credit"
+                ? html`<p>
+                    ${s.links.map(
+                      (l, i) =>
+                        html`${i > 0 ? " · " : ""}<a href="${l.url}"
+                            >${l.label}</a
+                          >`,
+                    )}
+                  </p>`
+                : html`<ul>
+                    ${s.links.map(
+                      (l) => html`<li><a href="${l.url}">${l.label}</a></li>`,
+                    )}
+                  </ul>`)}
             </section>`,
         )}
       </div>
@@ -173,7 +183,20 @@ export function renderBookPage(
   const active = `/works/${m.book}/`;
   const permanent = active + `editions/${m.edition}/`;
   const base = pinned ? permanent : active;
-  if (page === "about") return about(m, base).html;
+  if (page === "about") {
+    const publishedBukhari =
+      m.book === "sahih-al-bukhari" &&
+      [
+        "bukhari-opening-faith-working-1",
+        "bukhari-complete-collection-working-8",
+      ].includes(m.edition);
+    return about(
+      publishedBukhari
+        ? { ...m, about: [reuseSection("sahih-al-bukhari"), ...m.about] }
+        : m,
+      base,
+    ).html;
+  }
   const breadcrumb = html`<p class="breadcrumb">
     <a href="/works/">All books</a> / <a href="${base}">${m.title}</a>
   </p>`;

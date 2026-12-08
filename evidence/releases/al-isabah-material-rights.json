@@ -1,0 +1,9 @@
+{
+  "2ffee44d01d9f173ec81f48d4cd6c6faca0a746c": {
+    "archiveSha256": "2f0d42aa4898155f49035043dfaad92c2f6a6de5cffd6cab9771930146705a41",
+    "distributionManifestSha256": "324ebe9d8a20b7ca15fd30de227d61100c81b8fc2fd59d862b751ec223d7f1b2",
+    "noticeSha256": "00106dfd4562da9bb9409b225d30063dc3116c4217b5a9d39dc3008c69dcd15d",
+    "materialRightsSha256": "dbf652850173bb78166d65c2ce31707c65af42fb6e2e5930daa1869629b7bf4e",
+    "predecessorCommit": "9dfb8cea613329917ea9c932baaaef0bb842e966"
+  }
+}

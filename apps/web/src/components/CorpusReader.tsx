@@ -283,7 +283,9 @@ function ReviewEvidence({ item }: { item: ReviewCorpusItem }) {
                   {item.source.license.spdx})
                 </span>
                 <span>
-                  Independently authored English:{" "}
+                  {item.source.englishRights.license.spdx === "CC-BY-4.0"
+                    ? "Project English translation:"
+                    : "Independently authored English:"}{" "}
                   {item.source.englishRights.attribution} (
                   {item.source.englishRights.license.spdx})
                 </span>

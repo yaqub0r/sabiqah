@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from al_isabah_governance import FORMULA_PROJECTION
+import al_isabah_material_rights as material_rights
 
 
 REPOSITORY = "https://github.com/yaqub0r/al-isabah"
@@ -143,7 +144,7 @@ def verify_release(
         raise CompatibilityError("release must contain exactly one distribution archive")
     if len(checksum_assets) > 1:
         raise CompatibilityError("release must contain at most one checksum sidecar")
-    allowed_names = {expected_name, checksum_name}
+    allowed_names = {expected_name, checksum_name, *material_rights.FILES}
     if any(asset.get("name") not in allowed_names for asset in assets):
         raise CompatibilityError("release contains an unsupported asset")
     asset = archive_assets[0]
@@ -530,11 +531,12 @@ def verify_distribution(
     except ValueError as error:
         raise CompatibilityError("distribution timestamp is invalid") from error
     public_boundary(manifest)
+    release = load(release_path)
     release_binding = verify_release(
         manifest,
         archive,
         checksum,
-        load(release_path),
+        release,
         load(tag_ref_path),
     )
     verify_archive_matches_distribution(archive, root)
@@ -542,6 +544,19 @@ def verify_distribution(
         verify_release_closure(root, manifest)
     rights_binding = verify_rights(manifest, load(rights_matrix_path), load(source_authority_path))
     records = verify_records(root, manifest, rights_binding)
+    try:
+        material = material_rights.material_binding(
+            archive.parent, release, manifest, release_binding["sha256"], digest_file(root / "manifest.json"),
+            material_rights.pins().get(manifest["repository"]["commit"]),
+        )
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        raise CompatibilityError("Material rights and notice could not be verified") from error
+    if material:
+        if sorted(record["sourceOrdinal"] for record in records) != list(range(1, len(records) + 1)):
+            raise CompatibilityError("Material-rights grant does not cover the exact canonical record inventory")
+        rights_binding["englishLicense"] = material_rights.ENGLISH_LICENSE
+        rights_binding["englishAttribution"] = "Al-Isabah project"
+        rights_binding["materialRights"] = material
     return manifest, records, {**release_binding, **rights_binding}
 
 

@@ -1,10 +1,12 @@
 ---
+import BookReuse from "../../../components/BookReuse.astro";
 import BookAboutLayout from "../../../layouts/BookAboutLayout.astro";
 import BukhariAbout from "../../../components/BukhariAbout.astro";
 import { bukhari, bukhariSections } from "../../../lib/bukhari";
 
 const { completeWork, numberedReportCount } = bukhari.manifest.proposal.scope;
 const sections = [
+  { id: "reuse-and-credit", label: "Reuse and credit" },
   { id: "working-edition", label: "Working edition" },
   { id: "sources-and-rights", label: "Sources and reuse" },
   { id: "excluded-material", label: "Excluded material" },
@@ -15,6 +17,7 @@ const sections = [
 
 <BookAboutLayout book="Sahih al-Bukhari" arabicTitle="صحيح البخاري" category="Hadith collection" readHref="/works/sahih-al-bukhari/" sections={sections} description="The pinned release, Arabic source, working English, and reuse terms behind Sabiqah’s Sahih al-Bukhari edition.">
   <Fragment slot="introduction">Muhammad ibn Ismail al-Bukhari’s collection, presented in Arabic and working English from the book repository’s pinned public release.</Fragment>
+  <BookReuse book="sahih-al-bukhari" />
   <section aria-labelledby="working-edition">
     <h2 id="working-edition">A public working edition</h2>
     <p>This {completeWork ? "complete" : "partial"} collection contains {numberedReportCount} numbered report occurrences across {bukhariSections.length} reading sections. Working English and project-authored notes accompany the classical Arabic. Public availability does not imply human scholarly approval.</p>
