@@ -287,6 +287,7 @@ try {
           const destination = await link.getAttribute("href");
           await link.focus();
           await page.keyboard.press("Enter");
+          await page.waitForURL((url) => url.hash === destination);
           assert.equal(new URL(page.url()).hash, destination);
           await page.waitForFunction((id) => {
             const top = document.querySelector(id).getBoundingClientRect().top;
