@@ -91,6 +91,17 @@ Latin spellings in prose.
   acceptance, promotion, correction, and release; never silently overwrite
   canonical book content or mutate an immutable release.
 
+## Visual design
+
+Before changing a user-facing page, read
+[`docs/development/design-guide.md`](docs/development/design-guide.md) and the
+`presentation-quality` contract. Use the guide's shared typography, spacing,
+bilingual patterns, and reference pages. Plan the visual hierarchy before
+coding, then inspect rendered screenshots, critique the result against the
+guide, and correct observed defects before delivery. Record visual findings
+separately from automated test results; an agent's inspection is not independent
+human approval. Preserve source text and rights disclosures while refining layout.
+
 ## Delivery
 
 Use feature branches and pull requests after the repository bootstrap commit.

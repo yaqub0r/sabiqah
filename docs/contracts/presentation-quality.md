@@ -11,6 +11,11 @@ surfaces. Source, type, unit, and build checks do not prove that a rendered
 page is readable. Every visual change must therefore combine deterministic
 browser checks with human inspection of the actual presentation.
 
+Use the [Sabiqah design guide](../development/design-guide.md) to plan and
+evaluate visual hierarchy, typography, spacing, and bilingual layout. It
+provides project-specific design choices and reference examples; this contract
+retains the verification and delivery requirements.
+
 ## Required viewport matrix
 
 Test every affected page at these minimum Chromium viewports:
@@ -49,6 +54,10 @@ viewports and record evidence in the pull request. Review typography,
 hierarchy, whitespace, wrapping, density, reading order, Arabic and English
 legibility, and the relevant loading, empty, error, focus, selected, and hover
 states. A reviewer must be able to connect the evidence to the tested commit.
+Record the specific findings and any resulting revisions, not only a generic
+"looks good" statement. Identify whether inspection was performed by an agent
+or a human; agent visual inspection does not constitute independent human
+approval or scholarly review.
 
 A genuinely non-visual change may state that visual review is not applicable,
 but it must explain why. A source diff or successful build is not visual

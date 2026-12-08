@@ -97,7 +97,7 @@ try {
         if (document.documentElement.scrollWidth > innerWidth + 1)
           problems.push("Page overflow");
         for (const el of document.querySelectorAll(
-          ".book-card, .book-navigation, .book-edition-note, .book-about-content, .book-about h1, .bukhari-bilingual p, .bukhari-evidence[open], .site-header",
+          ".book-card, .book-navigation, .book-edition-note, .book-about-content, .book-about-contents, .book-about-breadcrumb, .book-about-arabic, .book-about h1, .bukhari-bilingual p, .bukhari-evidence[open], .site-header",
         )) {
           if (el.getClientRects().length && el.scrollWidth > el.clientWidth + 2)
             problems.push(`Clipped content: ${el.className}`);
@@ -117,6 +117,19 @@ try {
                 problems.push("Book navigation links overlap");
             }
           }
+        }
+        const contents = document.querySelector(".book-about-contents");
+        const prose = document.querySelector(".book-about-content");
+        if (contents && prose) {
+          const a = contents.getBoundingClientRect();
+          const b = prose.getBoundingClientRect();
+          if (
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top
+          )
+            problems.push("About contents overlap prose");
         }
         for (const el of document.querySelectorAll(".bukhari-bilingual")) {
           const [english, arabic] = el.children;
@@ -256,6 +269,31 @@ try {
           path: `${output}/${width}-${label}-full.png`,
           fullPage: true,
         });
+        const contentsLinks = page
+          .getByRole("navigation", { name: "On this page", exact: true })
+          .getByRole("link");
+        assert.deepEqual(
+          await contentsLinks.evaluateAll((links) =>
+            links.map((link) => link.getAttribute("href")),
+          ),
+          await page
+            .locator(".book-about-content h2")
+            .evaluateAll((headings) =>
+              headings.map((heading) => `#${heading.id}`),
+            ),
+          "About contents must reach every section in reading order",
+        );
+        for (const link of await contentsLinks.all()) {
+          const destination = await link.getAttribute("href");
+          await link.focus();
+          await page.keyboard.press("Enter");
+          await page.waitForURL((url) => url.hash === destination);
+          assert.equal(new URL(page.url()).hash, destination);
+          await page.waitForFunction((id) => {
+            const top = document.querySelector(id).getBoundingClientRect().top;
+            return top >= 0 && top < innerHeight;
+          }, destination);
+        }
         const returnLink = page.getByRole("link", {
           name: "Return to reading",
           exact: true,
@@ -274,6 +312,26 @@ try {
         const target = await returnLink.getAttribute("href");
         await page.keyboard.press("Enter");
         await page.waitForURL(base + target);
+        if (width === 390) {
+          for (const [testWidth, textScale, variant] of [
+            [320, 1, "narrow-320"],
+            [390, 2, "text-200"],
+          ]) {
+            await page.setViewportSize({ width: testWidth, height });
+            await page.goto(base + path);
+            if (textScale === 2)
+              await page.addStyleTag({
+                content: "html { font-size: 200% !important; }",
+              });
+            await page.evaluate(() => document.fonts.ready);
+            await geometry(`${label}-${variant}`);
+            await page.screenshot({
+              path: `${output}/${width}-${label}-${variant}-full.png`,
+              fullPage: true,
+            });
+          }
+          await page.setViewportSize({ width, height });
+        }
       }
     }
     for (const [index, [section, records]] of [...groups.entries()].entries()) {

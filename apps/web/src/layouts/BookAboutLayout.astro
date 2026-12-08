@@ -1,0 +1,45 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  book: string;
+  arabicTitle: string;
+  category: string;
+  readHref: string;
+  description: string;
+  sections: { id: string; label: string }[];
+}
+
+const { book, arabicTitle, category, readHref, description, sections } = Astro.props;
+---
+
+<BaseLayout title={`About ${book}`} description={description}>
+  <article class="shell book-about">
+    <nav class="book-about-breadcrumb" aria-label="Breadcrumb">
+      <a href="/works/">All books</a><span aria-hidden="true">/</span>
+      <a href={readHref}>{book}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">About</span>
+    </nav>
+    <header class="book-about-header">
+      <p class="book-about-category">{category}</p>
+      <h1>About {book}</h1>
+      <p class="book-about-arabic" lang="ar" dir="rtl">{arabicTitle}</p>
+      <p class="lede"><slot name="introduction" /></p>
+      <nav class="book-navigation" aria-label={`${book} book navigation`}>
+        <a class="button" href={readHref}>Read {book}</a>
+        <slot name="actions" />
+      </nav>
+    </header>
+    <div class="book-about-layout">
+      <nav class="book-about-contents" aria-label="On this page">
+        <p>On this page</p>
+        <ul>{sections.map(section => <li><a href={`#${section.id}`}>{section.label}</a></li>)}</ul>
+      </nav>
+      <div class="book-about-content"><slot /></div>
+    </div>
+    <nav class="book-navigation book-about-return" aria-label={`Return to ${book}`}>
+      <a class="button secondary" href={readHref}>Return to reading</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </article>
+</BaseLayout>
