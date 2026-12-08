@@ -16,6 +16,8 @@ on:
       - "scripts/*private_translation_distribution.py"
       - "evidence/releases/**"
       - "tools/verify-bukhari-presentation.mjs"
+      - "tools/book-view/**"
+      - "docs/book-views/**"
       - "scripts/al_isabah_governance.py"
       - "scripts/test_*corpus.py"
       - "scripts/acquisition/**"
@@ -48,6 +50,8 @@ on:
       - "scripts/*private_translation_distribution.py"
       - "evidence/releases/**"
       - "tools/verify-bukhari-presentation.mjs"
+      - "tools/book-view/**"
+      - "docs/book-views/**"
       - "scripts/al_isabah_governance.py"
       - "scripts/test_*corpus.py"
       - "scripts/acquisition/**"
@@ -102,6 +106,21 @@ jobs:
 
       - name: Test responsive presentation
         run: pnpm test:visual
+
+      - name: Capture retained-edition reader presentation
+        if: github.event_name == 'pull_request'
+        env:
+          BOOK_VIEW_BASE: http://127.0.0.1:8872
+        run: |
+          set -euo pipefail
+          pnpm book-view import sahih-al-bukhari bukhari-opening-faith-working-1
+          pnpm book-view import sahih-al-bukhari bukhari-complete-collection-working-8
+          pnpm book-view select sahih-al-bukhari bukhari-complete-collection-working-8 absent
+          pnpm exec wrangler dev --local --ip 127.0.0.1 --port 8872 > .runtime/book-view-dev.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-all-errors --retry-delay 1 "${BOOK_VIEW_BASE}/api/health"
+          node tools/book-view/verify-rollback.mjs --presentation-only
 
       - name: Upload presentation evidence and diagnostics
         if: always()

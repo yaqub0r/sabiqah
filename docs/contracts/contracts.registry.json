@@ -17,7 +17,10 @@
         "fixtures/releases/**",
         "ops/content/**",
         "scripts/acquisition/**",
-        "tools/contracts/**"
+        "tools/contracts/**",
+        "docs/book-views/**",
+        "tools/book-view/**",
+        "packages/release-model/src/bookView.ts"
       ]
     },
     {
@@ -52,7 +55,10 @@
         "fixtures/releases/**",
         "packages/release-model/**",
         "apps/web/src/lib/release.ts",
-        "tools/contracts/**"
+        "tools/contracts/**",
+        "docs/book-views/**",
+        "tools/book-view/**",
+        "packages/release-model/src/bookView.ts"
       ]
     },
     {
@@ -73,7 +79,10 @@
         "tests/visual/**",
         "vitest.config.mts",
         "vitest.browser.config.mts",
-        "tools/contracts/**"
+        "tools/contracts/**",
+        "workers/platform/src/bookViewHtml.ts",
+        "workers/platform/src/bookViews.ts",
+        "tools/book-view/verify-rollback.mjs"
       ]
     }
   ]

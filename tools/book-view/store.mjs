@@ -1,0 +1,124 @@
+import {
+  editionPrefix,
+  identifier,
+  legacyFormat,
+  parseManifest,
+  sectionSchema,
+  selectionSchema,
+  sha256,
+  readVerified,
+  strictUtf8,
+} from "../../packages/release-model/src/bookView.ts";
+import { projectRecord } from "../../packages/release-model/src/bukhariView.ts";
+
+export async function validatePackage(body, readSection) {
+  const manifest = parseManifest(JSON.parse(body));
+  const ids = new Set();
+  let ordinal = 0;
+  for (const ref of manifest.sections) {
+    const bytes = await readSection(ref.id, ref.sha256);
+    if (typeof bytes !== "string" || (await sha256(bytes)) !== ref.sha256)
+      throw Error("Section checksum mismatch");
+    const data = JSON.parse(bytes);
+    const section = sectionSchema.parse(
+      manifest.formatVersion === legacyFormat
+        ? { id: data.id, entries: data.records.map(projectRecord) }
+        : data,
+    );
+    if (section.id !== ref.id || section.entries.length !== ref.count)
+      throw Error("Section identity or count mismatch");
+    for (const entry of section.entries) {
+      if (ids.has(entry.id) || entry.ordinal <= ordinal)
+        throw Error("Duplicate identity or unordered entry");
+      ids.add(entry.id);
+      ordinal = entry.ordinal;
+    }
+  }
+  return manifest;
+}
+
+async function immutable(bucket, key, body) {
+  const result = await bucket.put(key, body, {
+    onlyIf: { etagDoesNotMatch: "*" },
+  });
+  const stored = await bucket.get(key);
+  if (
+    !stored ||
+    (await sha256(await stored.arrayBuffer())) !== (await sha256(body))
+  )
+    throw Error("Immutable object collision or unverified write");
+  return result;
+}
+export async function stage(bucket, candidate) {
+  const { body, readSection } = candidate;
+  const m = await validatePackage(body, readSection);
+  const prefix = editionPrefix(m.book, m.edition);
+  const digest = await sha256(body);
+  await immutable(bucket, prefix + "/manifest.sha256", digest);
+  for (const ref of m.sections) {
+    const bytes = await readSection(ref.id, ref.sha256);
+    if ((await sha256(bytes)) !== ref.sha256)
+      throw Error("Section changed after validation");
+    await immutable(bucket, `${prefix}/sections/${ref.id}.json`, bytes);
+  }
+  // Only the manifest makes an edition visible to a permanent citation.
+  await immutable(bucket, prefix + "/manifest.json", body);
+  return {
+    book: m.book,
+    edition: m.edition,
+    format: m.formatVersion,
+    manifestSha256: digest,
+    sections: m.sections.length,
+  };
+}
+
+export async function current(bucket, book) {
+  identifier.parse(book);
+  const key = `public-corpora/${book}/current.json`;
+  const object = await bucket.get(key);
+  if (!object) return { key, selection: null, etag: null };
+  const selection = selectionSchema.parse(await object.json());
+  if (selection.book !== book) throw Error("Pointer belongs to another book");
+  return { key, selection, etag: object.etag };
+}
+
+export async function select(bucket, book, edition, expectedRevision) {
+  const captured = await current(bucket, book);
+  if ((captured.selection?.revision ?? "absent") !== expectedRevision)
+    throw Error("The active selection changed");
+  const prefix = editionPrefix(book, edition);
+  const object = await bucket.get(prefix + "/manifest.json");
+  if (!object) throw Error("Edition has not been imported");
+  const binding = await bucket.get(prefix + "/manifest.sha256");
+  if (!binding) throw Error("Unverified edition manifest");
+  const body = await readVerified(
+    object,
+    strictUtf8(await binding.arrayBuffer()),
+  );
+  const m = await validatePackage(body, async (id, expected) => {
+    const shard = await bucket.get(`${prefix}/sections/${id}.json`);
+    if (!shard) throw Error("Missing edition section");
+    return readVerified(shard, expected);
+  });
+  if (m.book !== book || m.edition !== edition)
+    throw Error("Edition identity mismatch");
+  const digest = await sha256(body);
+  if (
+    captured.selection?.edition === edition &&
+    captured.selection.manifestSha256 === digest
+  )
+    return captured.selection;
+  const selection = {
+    version: 1,
+    book,
+    edition,
+    manifestSha256: digest,
+    revision: crypto.randomUUID(),
+  };
+  const onlyIf = captured.etag
+    ? { etagMatches: captured.etag }
+    : { etagDoesNotMatch: "*" };
+  if (!(await bucket.put(captured.key, JSON.stringify(selection), { onlyIf })))
+    throw Error("Concurrent activation rejected");
+  return selection;
+}

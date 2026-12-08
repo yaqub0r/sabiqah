@@ -59,12 +59,10 @@ closure, manifest, proposal, pinned closed record schema, Arabic checksums,
 ordered source identities, printed report occurrences, review totals and disclosures.
 In the graph-rich first release, ingestion also verifies Arabic spans and path order.
 The downloaded archive and generated reader data stay in ignored `.runtime/`;
-upstream HTML is verified but never executed or served. Astro emits static pages.
-No R2 pointer, D1 schema, review ledger or Al-Isabah adapter changes.
+upstream HTML is verified but never executed or served. Astro retains the original static pages as the pre-activation fallback.
 
 The input is a reviewed immutable release/tag/commit pin, not "latest". Normal
 builds need network access only when that exact archive is absent. Cached bytes
 are revalidated every time; corruption fails rather than silently redownloading.
 Future releases require a reviewed pin/manifest update and consumer validation.
-Rollback restores the previous reviewed application deployment/pin. It never
-overwrites upstream assets or scholarly content.
+Once the Worker has a selected edition, rollback selects a retained immutable edition on the same deployment. See the [viewing specification and local verification procedure](../book-views/v1/README.md).

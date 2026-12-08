@@ -214,10 +214,15 @@ def verify_archive(data, pin, approved_manifest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path)
+    approved = {path.name.removesuffix(".pin.json") for path in RELEASE_DIR.glob("bukhari-*.pin.json")}
+    parser.add_argument("--release", choices=sorted(approved), default=RELEASE_ID)
+    parser.add_argument("--edition-output", action="store_true",
+                        help="Write verified input for the independent book-view importer")
     args = parser.parse_args()
-    pin = strict_json((RELEASE_DIR / f"{RELEASE_ID}.pin.json").read_bytes())
-    require(pin["releaseId"] == RELEASE_ID and pin["immutable"] is True, "Invalid release pin")
-    manifest_path = RELEASE_DIR / f"{RELEASE_ID}.manifest.json"
+    require(args.release == RELEASE_ID or args.edition_output, "Historical inputs need an edition-specific output")
+    pin = strict_json((RELEASE_DIR / f"{args.release}.pin.json").read_bytes())
+    require(pin["releaseId"] == args.release and pin["immutable"] is True, "Invalid release pin")
+    manifest_path = RELEASE_DIR / f"{args.release}.manifest.json"
     cache = ROOT / ".runtime/bukhari-intake" / pin["archive"]
     archive_path = args.archive or cache
     if not archive_path.exists():
@@ -233,7 +238,12 @@ def main():
     if not cache.exists():
         cache.write_bytes(data)
     output = ROOT / ".runtime/bukhari-reader.json"
-    temporary = output.with_suffix(".tmp")
+    if args.edition_output:
+        output = ROOT / ".runtime/book-view-inputs" / (args.release + ".json")
+        output.parent.mkdir(parents=True, exist_ok=True)
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as handle:
+        temporary = Path(handle.name)
     temporary.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     temporary.replace(output)
     print(f'Bukhari release verified: {pin["recordCount"]} records, {pin["reportCount"]} reports, {pin["uncertaintyCount"]} disclosures.')
