@@ -49,12 +49,15 @@ describe("SelectionReporter", () => {
     const fetchMock = vi.fn(
       async (_input: RequestInfo | URL, _init?: RequestInit) => ({
         ok: true,
-        json: async () => ({
-          issue: {
-            number: 91,
-            url: "https://github.com/yaqub0r/sabiqah/issues/91",
-          },
-        }),
+        json: async () =>
+          String(_input).endsWith("/walkthrough")
+            ? { version: 1, completed: true }
+            : {
+                issue: {
+                  number: 91,
+                  url: "https://github.com/yaqub0r/sabiqah/issues/91",
+                },
+              },
       }),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -97,7 +100,13 @@ describe("SelectionReporter", () => {
       await screen.findByRole("link", { name: "Open GitHub issue #91" }),
     ).toBeTruthy();
     const body = JSON.parse(
-      String((fetchMock.mock.calls[0]![1] as RequestInit).body),
+      String(
+        (
+          fetchMock.mock.calls.find(([input]) =>
+            String(input).endsWith("/reports"),
+          )![1] as RequestInit
+        ).body,
+      ),
     );
     expect(body).toMatchObject({
       itemId: "isabah-entry-00011452",

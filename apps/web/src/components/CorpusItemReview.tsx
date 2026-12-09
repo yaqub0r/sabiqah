@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { CorpusAccess } from "./CorpusAccess";
+import { ReviewWalkthroughLink } from "./ReviewWalkthrough";
 import { HonorificText } from "./HonorificText";
 import {
   TranslationApproval,
@@ -112,6 +113,7 @@ export function CorpusItemReview({ siteKey }: { siteKey?: string }) {
 
   return (
     <article className="corpus-review-item">
+      <ReviewWalkthroughLink />
       <header className="entry-title">
         <div>
           <p className="eyebrow">

@@ -1,6 +1,10 @@
 import type { BookEntry, ReviewProposal } from "@sabiqah/release-model";
 import { ReviewEditor } from "@sabiqah/editor";
 import { useState } from "react";
+import {
+  ReviewWalkthroughLink,
+  useReviewWalkthrough,
+} from "./ReviewWalkthrough";
 
 export function ReviewWorkspace({
   bookSlug,
@@ -12,6 +16,8 @@ export function ReviewWorkspace({
   entry: BookEntry;
 }) {
   const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const guide = useReviewWalkthrough();
 
   function saveProposal(proposal: ReviewProposal) {
     window.localStorage.setItem(
@@ -23,12 +29,28 @@ export function ReviewWorkspace({
 
   return (
     <>
-      <ReviewEditor
-        bookSlug={bookSlug}
-        baseReleaseId={releaseId}
-        entry={entry}
-        onProposal={saveProposal}
-      />
+      <ReviewWalkthroughLink />
+      {guide.panel}
+      {!editing && (
+        <p>
+          <button
+            type="button"
+            className="button"
+            disabled={guide.busy}
+            onClick={() => guide.check(() => setEditing(true))}
+          >
+            Start a correction
+          </button>
+        </p>
+      )}
+      {editing && (
+        <ReviewEditor
+          bookSlug={bookSlug}
+          baseReleaseId={releaseId}
+          entry={entry}
+          onProposal={saveProposal}
+        />
+      )}
       {ready && (
         <p className="proposal-ready">
           The proposal is saved in this browser.{" "}

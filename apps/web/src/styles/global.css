@@ -1439,3 +1439,35 @@ footer p {
     flex-direction: column;
   }
 }
+/* The native modal supplies focus containment and makes the reader inert. */
+.review-walkthrough {
+  width: min(40rem, 92vw);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: min(var(--space-6), 5vw);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+.review-walkthrough::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+.review-walkthrough h2 {
+  font-size: var(--type-section-title);
+  line-height: 1.25;
+}
+.review-walkthrough p {
+  line-height: 1.7;
+}
+.walkthrough-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.walkthrough-actions button {
+  min-height: 44px;
+}
