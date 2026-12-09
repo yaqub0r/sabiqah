@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import {
+  ReviewWalkthroughLink,
+  useReviewWalkthrough,
+} from "./ReviewWalkthrough";
 
 interface DecapValue {
   toJS?: () => unknown;
@@ -39,6 +43,34 @@ export const proposalFormat = {
 };
 
 export function DecapAdmin() {
+  const [ready, setReady] = useState(false);
+  const guide = useReviewWalkthrough();
+  if (ready)
+    return (
+      <>
+        <ReviewWalkthroughLink />
+        <DecapWorkspace />
+      </>
+    );
+  return (
+    <>
+      <p>
+        Prepare and submit corrections through the book's pull-request workflow.
+      </p>
+      <button
+        type="button"
+        className="button"
+        disabled={guide.busy}
+        onClick={() => guide.check(() => setReady(true))}
+      >
+        Open pull-request workflow
+      </button>
+      {guide.panel}
+    </>
+  );
+}
+
+function DecapWorkspace() {
   const [error, setError] = useState("");
 
   useEffect(() => {

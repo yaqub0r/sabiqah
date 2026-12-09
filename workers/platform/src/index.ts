@@ -1,4 +1,5 @@
 import { readBookPage } from "./bookViews";
+import { reviewerWalkthrough } from "./reviewerWalkthrough";
 import { hmacHex, signPayload, timingSafeEqual, verifyPayload } from "./crypto";
 import {
   exchangeGitHubCode,
@@ -92,6 +93,12 @@ export default {
         return finishEnrollment(request, env);
       if (url.pathname === "/api/session" && request.method === "GET")
         return getSession(request, env);
+      if (url.pathname === "/api/reviewer/walkthrough")
+        return reviewerWalkthrough(
+          request,
+          env.DB,
+          await authenticatedMember(request, env),
+        );
       if (url.pathname === "/api/reputation/me" && request.method === "GET")
         return getReputation(request, env);
       if (

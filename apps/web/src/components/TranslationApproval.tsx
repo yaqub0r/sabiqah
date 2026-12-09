@@ -1,5 +1,6 @@
 import { biographyApi } from "../lib/biography-edition";
 import { useState } from "react";
+import { useReviewWalkthrough } from "./ReviewWalkthrough";
 
 export interface TranslationReviewState {
   approvalCount: number;
@@ -48,6 +49,7 @@ export function TranslationApproval({
   const approved = state?.currentUserApproved ?? false;
   const approvalCount = state?.approvalCount ?? 0;
   const hasRead = readState !== undefined;
+  const guide = useReviewWalkthrough();
 
   async function decide() {
     setApprovalBusy(true);
@@ -131,8 +133,8 @@ export function TranslationApproval({
           <button
             type="button"
             className={approved ? "button secondary" : "button"}
-            disabled={approvalBusy || !ready}
-            onClick={decide}
+            disabled={approvalBusy || guide.busy || !ready}
+            onClick={() => (approved ? decide() : guide.check(decide))}
           >
             {!ready
               ? "Loading…"
@@ -160,6 +162,7 @@ export function TranslationApproval({
           </button>
         )}
       </div>
+      {guide.panel}
       {error && (
         <p className="form-error" role="alert">
           {error}

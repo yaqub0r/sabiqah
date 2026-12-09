@@ -1,5 +1,6 @@
 import { biographyApi } from "../lib/biography-edition";
 import { useEffect, useRef, useState } from "react";
+import { useReviewWalkthrough } from "./ReviewWalkthrough";
 
 interface SelectionDraft {
   corpusId: string;
@@ -115,6 +116,7 @@ export function draftFromSelection(
 }
 
 export function SelectionReporter({ corpusId }: { corpusId: string }) {
+  const guide = useReviewWalkthrough();
   const [draft, setDraft] = useState<SelectionDraft | null>(null);
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState(categories[0]!);
@@ -177,6 +179,11 @@ export function SelectionReporter({ corpusId }: { corpusId: string }) {
   async function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft || !comment.trim()) return;
+    await guide.check(saveReport);
+  }
+
+  async function saveReport() {
+    if (!draft || !comment.trim()) return;
     setSubmitting(true);
     setError("");
     try {
@@ -209,6 +216,7 @@ export function SelectionReporter({ corpusId }: { corpusId: string }) {
 
   return (
     <>
+      {guide.panel}
       {draft && !open && (
         <button
           className="selection-report-action"

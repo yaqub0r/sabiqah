@@ -19,15 +19,18 @@ afterEach(() => {
 describe("TranslationApproval", () => {
   it("records approval for the displayed translation", async () => {
     const onChange = vi.fn();
-    const fetchMock = vi.fn(async () => ({
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => ({
       ok: true,
-      json: async () => ({
-        state: {
-          approvalCount: 1,
-          currentUserApproved: true,
-          latestApprovalAt: 1_765_000_000,
-        },
-      }),
+      json: async () =>
+        String(input).endsWith("/walkthrough")
+          ? { version: 1, completed: true }
+          : {
+              state: {
+                approvalCount: 1,
+                currentUserApproved: true,
+                latestApprovalAt: 1_765_000_000,
+              },
+            },
     }));
     vi.stubGlobal("fetch", fetchMock);
 

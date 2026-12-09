@@ -24,6 +24,7 @@ import {
 import { CorpusAccess } from "./CorpusAccess";
 import { HonorificText } from "./HonorificText";
 import { SelectionReporter } from "./SelectionReporter";
+import { ReviewWalkthroughLink } from "./ReviewWalkthrough";
 import {
   TranslationApproval,
   type TranslationReadState,
@@ -775,6 +776,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   return (
     <>
       {error && <p className="issue-banner">{error}</p>}
+      {session === "active" && <ReviewWalkthroughLink />}
       {session === "anonymous" && (
         <details className="reviewer-invitation">
           <summary>Have an invitation to review or correct the text?</summary>

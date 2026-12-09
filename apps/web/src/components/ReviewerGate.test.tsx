@@ -29,6 +29,8 @@ describe("ReviewerGate", () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
+          version: 1,
+          completed: true,
           identity: {
             login: "beta-reviewer",
             avatarUrl: null,
@@ -52,7 +54,10 @@ describe("ReviewerGate", () => {
       expect(screen.getByText("Reviewing as @beta-reviewer")).toBeTruthy(),
     );
 
-    fireEvent.click(screen.getByLabelText("Protected Arabic correction"));
+    fireEvent.click(screen.getByRole("button", { name: "Start a correction" }));
+    fireEvent.click(
+      await screen.findByLabelText("Protected Arabic correction"),
+    );
 
     expect(screen.getByLabelText("Rationale (required)")).toBeTruthy();
     expect(
