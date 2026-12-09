@@ -35,6 +35,10 @@ Run dependency installation from the root of the active worktree:
 pnpm install --frozen-lockfile
 ```
 
+Follow the [line-ending policy](line-endings.md) when configuring an editor or
+refreshing an older Windows checkout. Git keeps ordinary text in LF form on
+every platform while preserving checksum-bound release bytes.
+
 Do not share one virtual store between separate projects or worktrees.
 
 ### Remove generated dependencies
