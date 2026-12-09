@@ -53,6 +53,23 @@ explicit immutable release tag for immediate ingestion. Merging consumer code
 does not itself run ingestion, and a disabled workflow performs no polling or
 activation.
 
+Repeated polls reuse a successful full-verification receipt for the same UTC
+day, exact Sabiqah commit, release and asset metadata, tag binding, rights
+matrix, and active pointer. Only asset download counters are ignored. The
+receipt is a schema version and input digest in GitHub Actions' branch-scoped
+cache; it contains no corpus bytes, private locators, or credentials. There are
+no fallback cache keys. Cache availability is optional: a missing, invalid, or
+mismatched receipt takes the full verification path. Each new UTC day forces
+a full integrity pass, and `workflow_dispatch` with `force_full: true` repeats
+it immediately.
+
+A receipt is saved only after the full immutable upload/readback checks and
+activation reconciliation succeed. It binds the final active pointer, including
+activation and rollback metadata, so a changed pointer cannot skip. Changed
+consumer code or release evidence likewise requires full verification. This
+does not replace new-release checks or change the polling schedule, environment,
+permissions, storage protections, or publication authority. See [#165](https://github.com/yaqub0r/sabiqah/issues/165).
+
 ## Version and producer negotiation
 
 Distribution-manifest schema `2.0.0` is the only format accepted for a new
