@@ -41,6 +41,7 @@ class EvidenceBundle:
     evidence_id: str
     classification: str
     files: tuple[Path, ...]
+    manifest_bytes: bytes
 
 
 def sha256_file(path: Path) -> str:
@@ -62,7 +63,11 @@ def _safe_relative_path(name: Any) -> PurePosixPath:
     if not isinstance(name, str) or not name or "\\" in name:
         raise EvidenceError("each manifest file name must be a POSIX relative path")
     path = PurePosixPath(name)
-    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if any(ord(c) < 32 or c in '<>"|?*' for c in name) or path.is_absolute() or any(
+        part in {"", ".", ".."} or ":" in part or part.endswith((" ", "."))
+        or re.fullmatch(r"(?i)(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", part)
+        for part in name.split("/")
+    ):
         raise EvidenceError(f"unsafe manifest file path: {name!r}")
     if name == "manifest.json":
         raise EvidenceError("manifest.json is packaged automatically and must not list itself")
@@ -78,7 +83,8 @@ def validate_bundle(source: Path) -> EvidenceBundle:
     if not manifest_path.is_file() or manifest_path.is_symlink():
         raise EvidenceError("source must contain a regular manifest.json")
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_bytes = manifest_path.read_bytes()
+        manifest = json.loads(manifest_bytes)
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise EvidenceError(f"manifest.json is not valid UTF-8 JSON: {error}") from error
     if not isinstance(manifest, Mapping):
@@ -118,13 +124,13 @@ def validate_bundle(source: Path) -> EvidenceBundle:
             raise EvidenceError(f"duplicate manifest file: {relative_name}")
         declared_names.add(relative_name)
         path = source.joinpath(*relative.parts)
-        if path.is_symlink() or not path.is_file():
+        if path.is_symlink() or path.is_junction() or not path.is_file():
             raise EvidenceError(f"declared file is missing or is a link: {relative_name}")
         if not path.resolve().is_relative_to(source):
             raise EvidenceError(f"declared file escapes the source directory: {relative_name}")
         expected_bytes = entry.get("bytes")
         expected_sha256 = entry.get("sha256")
-        if not isinstance(expected_bytes, int) or expected_bytes < 0:
+        if type(expected_bytes) is not int or expected_bytes < 0:
             raise EvidenceError(f"invalid byte count for {relative_name}")
         if not isinstance(expected_sha256, str) or not re.fullmatch(
             r"[a-f0-9]{64}", expected_sha256
@@ -138,7 +144,7 @@ def validate_bundle(source: Path) -> EvidenceBundle:
 
     actual_names: set[str] = set()
     for path in source.rglob("*"):
-        if path.is_symlink():
+        if path.is_symlink() or path.is_junction():
             raise EvidenceError(f"links are not allowed in evidence: {path.relative_to(source)}")
         if path.is_file() and path != manifest_path:
             actual_names.add(path.relative_to(source).as_posix())
@@ -147,13 +153,14 @@ def validate_bundle(source: Path) -> EvidenceBundle:
         missing = sorted(declared_names - actual_names)
         raise EvidenceError(f"manifest inventory mismatch; unlisted={unlisted}, missing={missing}")
 
-    return EvidenceBundle(source, evidence_id, classification, tuple(verified_files))
+    return EvidenceBundle(source, evidence_id, classification, tuple(verified_files), manifest_bytes)
 
 
 def build_deterministic_archive(bundle: EvidenceBundle, destination: Path) -> tuple[str, int]:
     destination.parent.mkdir(parents=True, exist_ok=True)
     members = [bundle.source / "manifest.json", *bundle.files]
     members.sort(key=lambda path: path.relative_to(bundle.source).as_posix())
+    expected = {e["name"]: e for e in json.loads(bundle.manifest_bytes)["files"]}
     with zipfile.ZipFile(
         destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
     ) as archive:
@@ -163,7 +170,14 @@ def build_deterministic_archive(bundle: EvidenceBundle, destination: Path) -> tu
             info.create_system = 3
             info.external_attr = 0o100600 << 16
             info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, path.read_bytes(), compresslevel=9)
+            if name == "manifest.json":
+                archive.writestr(info, bundle.manifest_bytes, compresslevel=9)
+                continue
+            data = path.read_bytes()
+            if len(data) != expected[name]["bytes"] or hashlib.sha256(data).hexdigest() != expected[name]["sha256"]:
+                raise EvidenceError("source changed while packaging; refusing to preserve")
+            # Preserve the existing ZIP encoding so previously stored bundles remain idempotent.
+            archive.writestr(info, data, compresslevel=9)
     return sha256_file(destination), destination.stat().st_size
 
 
@@ -216,8 +230,9 @@ class R2Client:
             marker in diagnostic for marker in ("(404)", "Not Found", "NoSuchKey")
         ):
             return None
-        concise = result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "unknown error"
-        raise EvidenceError(f"R2 operation failed: {concise}")
+        code = re.search(r"An error occurred \(([A-Za-z0-9]+)\)", diagnostic)
+        reason = code.group(1) if code else f"exit {result.returncode}"
+        raise EvidenceError(f"R2 operation failed ({reason}); check the named local profile")
 
     def head(self, key: str) -> Mapping[str, Any] | None:
         output = self._run(
@@ -341,10 +356,11 @@ def main() -> int:
             dry_run=arguments.dry_run,
             account_id=arguments.account_id,
         )
-    except (EvidenceError, OSError) as error:
-        print(f"private evidence ingestion failed: {error}", file=sys.stderr)
+    except (EvidenceError, OSError):
+        print("Private evidence ingestion failed; retain the source and inspect local validation.", file=sys.stderr)
         return 1
-    print(json.dumps(result, indent=2))
+    # Storage locators belong only in the ignored receipt, never routine logs.
+    print(json.dumps({k: v for k, v in result.items() if k not in {"bucket", "objectKey"}}, indent=2))
     return 0
 
 
