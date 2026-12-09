@@ -42,9 +42,7 @@ export async function biographyPage(
     })
     .on(".book-edition-note", {
       element(el) {
-        el.setInnerContent(
-          manifest.scope + " " + manifest.sourceNote + " " + manifest.review,
-        );
+        el.prepend(manifest.scope + " ");
       },
     })
     .on("main a[href]", {
