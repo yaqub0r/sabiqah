@@ -112,6 +112,10 @@ Take a separate critique pass against these questions:
 - Are body lines comfortable to follow, with distinct but restrained headings?
 - Are both scripts legible and unclipped, including diacritics and mixed text?
 - Can readers find sources, rights, limitations, and a route back to the book?
+- Review controls by role. Is Read the sole primary action on each book card?
+  Check for duplicate destinations in the same card. Confirm links navigate,
+  buttons open panels or change settings, and prose and citation links remain
+  visibly underlined. Tab through the rendered controls to check focus.
 - Do long links, narrow widths, enlarged text, keyboard focus, and hover still work?
 
 Correct observed defects and recapture affected states. Record concrete findings
