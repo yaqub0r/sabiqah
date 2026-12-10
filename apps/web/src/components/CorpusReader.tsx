@@ -866,8 +866,18 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
           className={`reading-page reader-${mode} reader-language-${language}`}
         >
           <header className="reading-section-header">
-            <div className="reader-section-context">
-              <p className="eyebrow">Reading section</p>
+            <h2>{pageLabel(location.page, end)}</h2>
+            <div className="reader-section-actions">
+              <button
+                type="button"
+                className="reader-text-button"
+                onClick={() => {
+                  setNavTab("Page");
+                  setNavOpen(true);
+                }}
+              >
+                Go to page
+              </button>
               <button
                 type="button"
                 className="reader-text-button"
@@ -876,17 +886,12 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
                 Chapter info
               </button>
             </div>
-            <h2>{pageLabel(location.page, end)}</h2>
             {partial && (
               <p className="issue-banner">
                 Selected translated passages; intervening text is not yet
                 available.
               </p>
             )}
-            <p>
-              Complete records beginning on these source pages. Page references
-              are not scan-verified.
-            </p>
             {mode === "reading" && (
               <div
                 className="reader-modes"
@@ -910,24 +915,13 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
               </div>
             )}
           </header>
-          <div className="reader-section-status">
-            <button
-              type="button"
-              className="reader-text-button"
-              onClick={() => {
-                setNavTab("Page");
-                setNavOpen(true);
-              }}
-            >
-              {pageLabel(location.page, end)}
-            </button>
-            <span role="status">
-              {records
-                ? `Showing ${visibleItems.length.toLocaleString()} of ${records.length.toLocaleString()} records in this section`
-                : loadError
-                  ? "Section unavailable"
-                  : "Opening reading section…"}
-            </span>
+          <div className="reader-section-status" role="status">
+            {records
+              ? visibleItems.length !== records.length &&
+                `Showing ${visibleItems.length.toLocaleString()} of ${records.length.toLocaleString()} records in this section`
+              : loadError
+                ? "Section unavailable"
+                : "Opening reading section…"}
           </div>
           {loadError && (
             <p className="issue-banner" role="alert">
@@ -1213,6 +1207,10 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
           <p className="eyebrow">Al-Isabah · Working translation</p>
           <h3>{title}</h3>
           {volumeInfo?.description && <p>{volumeInfo.description}</p>}
+          <p>
+            Reading sections contain records beginning on the indicated source
+            pages. Page references are not scan-verified.
+          </p>
           <p>
             {index.items
               .filter((item) => item.volume === location.volume)
