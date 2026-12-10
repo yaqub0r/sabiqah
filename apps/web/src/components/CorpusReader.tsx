@@ -83,9 +83,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   const [retry, setRetry] = useState(0);
   const [navOpen, setNavOpen] = useState(true);
   const [mobile, setMobile] = useState(false);
-  const [navTab, setNavTab] = useState<"Chapters" | "Sections" | "Page">(
-    "Sections",
-  );
+  const [navTab, setNavTab] = useState<
+    "Chapters" | "Sections" | "Page" | "Search"
+  >("Sections");
   const [settings, setSettings] = useState(false);
   const [settingsTab, setSettingsTab] = useState<
     "Text" | "Reading" | "Entries"
@@ -552,7 +552,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
     <>
       <ReaderTabs
         label="Find your place"
-        values={["Chapters", "Sections", "Page"] as const}
+        values={["Chapters", "Sections", "Page", "Search"] as const}
         selected={navTab}
         onChange={setNavTab}
         prefix="reader-nav"
@@ -731,24 +731,25 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
             </div>
           </>
         )}
-        <details className="reader-index">
-          <summary>Search the full edition</summary>
-          <label>
-            Name or entry number
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search all available volumes"
-            />
-          </label>
-          {query && (
-            <>
-              <p className="reader-help">
-                {searchResults.length === 50
+        {navTab === "Search" && (
+          <>
+            <h3>Search the full edition</h3>
+            <label>
+              Name or entry number
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search all available volumes"
+              />
+            </label>
+            <p className="reader-help" role="status">
+              {query.trim() &&
+                (searchResults.length === 50
                   ? "First 50 matches"
-                  : `${searchResults.length} matches`}
-              </p>
+                  : `${searchResults.length} ${searchResults.length === 1 ? "match" : "matches"}`)}
+            </p>
+            {query.trim() && (
               <ol className="reader-nav-list">
                 {searchResults.map((item) => (
                   <li key={item.id}>
@@ -774,9 +775,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
                   </li>
                 ))}
               </ol>
-            </>
-          )}
-        </details>
+            )}
+          </>
+        )}
       </div>
     </>
   );

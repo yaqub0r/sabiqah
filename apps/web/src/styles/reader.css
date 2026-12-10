@@ -195,6 +195,11 @@
   color: var(--green);
   box-shadow: inset 0 -3px var(--green);
 }
+.reader-tabs[aria-label="Find your place"] button {
+  min-height: 44px;
+  padding-inline: 0.15rem;
+  font-size: 0.8125rem;
+}
 .reader-nav-list {
   list-style: none;
   margin: 0;

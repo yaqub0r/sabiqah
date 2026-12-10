@@ -461,6 +461,7 @@ describe("CorpusReader", () => {
     ).toBeTruthy();
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledOnce());
 
+    fireEvent.click(screen.getByRole("tab", { name: "Search" }));
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Name or entry number" }),
       { target: { value: "Directly linked" } },
@@ -512,6 +513,7 @@ describe("CorpusReader", () => {
       await screen.findByText(firstItem.segments[0]!.english),
     ).toBeTruthy();
 
+    fireEvent.click(screen.getByRole("tab", { name: "Search" }));
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Name or entry number" }),
       { target: { value: "Directly linked" } },
@@ -694,6 +696,7 @@ describe("CorpusReader", () => {
     expect(
       screen.queryByRole("button", { name: "Approve this translation" }),
     ).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Search" }));
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Name or entry number" }),
       { target: { value: "peace and blessings be upon him" } },
