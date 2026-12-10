@@ -363,6 +363,29 @@ afterEach(() => {
 });
 
 describe("CorpusReader presentation quality", () => {
+  it("exposes full-edition search alongside Sections and links to the exact entry", async () => {
+    root.render(<CorpusReader />);
+    const contents = page.getByRole("button", { name: "Contents: Volume 8" });
+    await expect.element(contents).toBeVisible();
+    if (contents.element().getAttribute("aria-expanded") === "false") {
+      await contents.click();
+    }
+    const search = page.getByRole("tab", { name: "Search", exact: true });
+    await expect.element(search).toBeVisible();
+    await settleReaderLayout();
+    expectWithinViewport(search.element());
+    expect(search.element().getBoundingClientRect().bottom).toBeLessThan(
+      innerHeight,
+    );
+    await search.click();
+    await page
+      .getByRole("searchbox", { name: "Name or entry number" })
+      .fill("11439");
+    await page.getByRole("button", { name: /^Tufya/ }).click();
+    await expect
+      .poll(() => window.location.hash)
+      .toBe("#" + structuredRecord.id);
+  });
   it("brings the destination heading into view from the section footer", async () => {
     secondPageGroup = true;
     root.render(<CorpusReader />);
