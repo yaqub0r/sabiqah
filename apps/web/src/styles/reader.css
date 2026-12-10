@@ -1,3 +1,78 @@
+/* Scope page and dialog colors to the mounted reader, including top-layer drawers. */
+:root:has([data-reader-theme="low-glare"]),
+:root:has([data-reader-theme="dark"]) {
+  color-scheme: dark;
+  --page-glow: var(--paper);
+  --raised-paper: var(--paper-deep);
+  --reader-drawer-paper: var(--paper-deep);
+  --reader-preview-paper: var(--paper);
+  --field-paper: var(--paper-deep);
+  --on-green: var(--paper);
+  --warning: #f1c391;
+  --warning-paper: #393025;
+}
+:root:has([data-reader-theme="low-glare"]) {
+  --paper: #202723;
+  --paper-deep: #29322c;
+  --ink: #ece3d2;
+  --muted: #b8c1b6;
+  --green: #a3cdb5;
+  --green-light: #35473c;
+  --line: #545e51;
+  --gold: #d8b36e;
+}
+:root:has([data-reader-theme="dark"]) {
+  --paper: #121212;
+  --paper-deep: #1e1e1e;
+  --ink: #ededed;
+  --muted: #b8b8b8;
+  --green: #d6d6d6;
+  --green-light: #333;
+  --line: #505050;
+  --gold: #e4e4e4;
+  --warning-paper: #34302a;
+}
+.reader-theme-options {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: var(--space-4) 0;
+  padding: 0 0 var(--space-2);
+  min-inline-size: 0;
+}
+.reader-theme-options > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.reader-dialog .reader-theme-options label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--space-2);
+  margin: 0;
+  cursor: pointer;
+}
+.reader-theme-options input {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+}
+.reader-theme-options input:checked {
+  border-color: var(--green);
+  background: radial-gradient(circle, var(--green) 0 36%, transparent 40%);
+}
+@media (forced-colors: active) {
+  .reader-theme-options input {
+    appearance: auto;
+  }
+}
 /* Reader-specific rules use the established Sabiqah palette and type families. */
 .shell.reader-shell {
   width: 100%;
@@ -305,6 +380,11 @@
   gap: 0.75rem;
   min-height: 44px;
 }
+.reader-experience input::placeholder,
+.reader-dialog input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 .reader-experience input,
 .reader-dialog input {
   min-width: 0;
@@ -465,7 +545,7 @@
 }
 .reader-dialog {
   color: var(--ink);
-  background: var(--paper);
+  background: var(--reader-drawer-paper, var(--paper));
   border: 1px solid var(--line);
   border-radius: 0.4rem;
   width: min(52rem, calc(100% - 2rem));
@@ -522,7 +602,7 @@
   padding: 1rem;
   border: 1px solid var(--line);
   margin-block: 1.25rem;
-  background: var(--paper-deep);
+  background: var(--reader-preview-paper, var(--paper-deep));
 }
 .reader-text-preview p:first-child {
   font:
