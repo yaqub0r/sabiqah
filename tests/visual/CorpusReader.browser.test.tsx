@@ -1,6 +1,6 @@
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CorpusReader } from "../../apps/web/src/components/CorpusReader";
@@ -154,6 +154,7 @@ const structuredRecord = {
 };
 
 let root: Root;
+let chapterTitle: string | undefined;
 let sectionLoadGate: Promise<void> | undefined;
 
 function response(body: unknown, ok = true) {
@@ -181,6 +182,8 @@ function rectanglesOverlap(a: DOMRect, b: DOMRect) {
 
 beforeEach(() => {
   sectionLoadGate = undefined;
+  chapterTitle = undefined;
+  localStorage.clear();
   document.body.innerHTML = '<main class="shell" id="visual-root"></main>';
   window.history.replaceState(null, "", "/works/al-isabah/");
 
@@ -262,6 +265,9 @@ beforeEach(() => {
         return response({
           schemaVersion: "2.0.0",
           corpusId,
+          ...(chapterTitle
+            ? { volumes: [{ volume: 8, title: chapterTitle }] }
+            : {}),
           items: [contextualRecord, structuredRecord].map((item) => ({
             id: item.id,
             kind: item.kind,
@@ -522,27 +528,213 @@ describe("CorpusReader presentation quality", () => {
     });
   });
 
-  it("keeps compact volume selection inside the reader", async () => {
+  it("keeps the current chapter visible and gives reading back the contents space", async () => {
     root.render(<CorpusReader />);
-    let selector: HTMLSelectElement | null = null;
-    const deadline = Date.now() + 5_000;
-    while (Date.now() < deadline) {
-      selector = document.querySelector<HTMLSelectElement>(
-        ".reader-volume-select select",
-      );
-      if (selector?.options.length) break;
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-
-    expect(selector?.value).toBe("8");
-    expect(document.querySelector(".edition-overview")).toBeNull();
+    const trigger = page.getByRole("button", {
+      name: "Contents: Volume 8",
+      exact: true,
+    });
+    await expect.element(trigger).toBeVisible();
+    const mobile = innerWidth <= 600;
+    expect(
+      document.querySelector(".reader-current")?.getAttribute("aria-expanded"),
+    ).toBe(String(!mobile));
+    if (mobile) await trigger.click();
+    await expect
+      .element(page.getByRole("tab", { name: "Sections", exact: true }))
+      .toBeVisible();
+    const before = document
+      .querySelector(".reading-page")!
+      .getBoundingClientRect().width;
+    await page
+      .getByRole("button", { name: "Close contents", exact: true })
+      .click();
+    await expect
+      .poll(() =>
+        document
+          .querySelector(".reader-current")
+          ?.getAttribute("aria-expanded"),
+      )
+      .toBe("false");
+    if (!mobile)
+      await expect
+        .poll(
+          () =>
+            document.querySelector(".reading-page")!.getBoundingClientRect()
+              .width,
+        )
+        .toBeGreaterThan(before + 100);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
       document.documentElement.clientWidth,
     );
     await page.screenshot({
-      element: document.querySelector<HTMLElement>(".book-reader")!,
-      path: `../../.runtime/visual-qa/reader-volume-selector-${document.documentElement.clientWidth}.png`,
+      path: `../../.runtime/visual-qa/reader-closed-${innerWidth}.png`,
     });
+  });
+
+  it("keeps full long chapter names visible in the toolbar, contents and information dialog", async () => {
+    chapterTitle =
+      "This is a long chapter name but we need to be able to handle it";
+    root.render(<CorpusReader />);
+    const trigger = page.getByRole("button", {
+      name: "Contents: " + chapterTitle,
+      exact: true,
+    });
+    await expect.element(trigger).toBeVisible();
+    if (innerWidth <= 600) await trigger.click();
+    const title = document.querySelector("#reader-nav-panel h3") as HTMLElement;
+    expect(title.textContent).toBe(chapterTitle);
+    expect(title.scrollHeight).toBeLessThanOrEqual(title.clientHeight + 1);
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth + 1);
+    await page.screenshot({
+      path: `../../.runtime/visual-qa/reader-long-chapter-${innerWidth}.png`,
+    });
+    await page
+      .getByRole("button", { name: "Close contents", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Chapter info", exact: true })
+      .click();
+    await expect
+      .element(page.getByRole("dialog", { name: "Chapter info", exact: true }))
+      .toBeVisible();
+    const heading = document.querySelector("dialog h3") as HTMLElement;
+    expect(heading.textContent).toBe(chapterTitle);
+    expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth + 1);
+  });
+
+  it("keeps settings accessible, prevents both filters being hidden, and restores focus", async () => {
+    root.render(<CorpusReader />);
+    const trigger = page.getByRole("button", {
+      name: "Reading settings",
+      exact: true,
+    });
+    await trigger.click();
+    await expect
+      .element(
+        page.getByRole("dialog", { name: "Reading settings", exact: true }),
+      )
+      .toBeVisible();
+    for (let i = 0; i < 6; i++) {
+      await userEvent.tab();
+      expect(
+        document
+          .querySelector(".reader-dialog[open]")!
+          .contains(document.activeElement),
+      ).toBe(true);
+    }
+    await page.getByRole("tab", { name: "Entries", exact: true }).click();
+    await page
+      .getByRole("checkbox", { name: "Reviewed records", exact: true })
+      .click();
+    await expect
+      .element(
+        page.getByRole("checkbox", { name: "Unreviewed records", exact: true }),
+      )
+      .toBeDisabled();
+    expect(window.location.search).toContain("review=unreviewed");
+    await page.getByRole("tab", { name: "Reading", exact: true }).click();
+    await page.getByRole("button", { name: "3", exact: true }).click();
+    expect(window.location.search).toContain("size=3");
+    const dialog = document.querySelector(".reader-dialog[open]")!;
+    expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth + 1);
+    await page.screenshot({
+      path: `../../.runtime/visual-qa/reader-settings-${innerWidth}.png`,
+    });
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "Reading settings",
+    );
+  });
+
+  it("opens entry study without changing the underlying place", async () => {
+    root.render(<CorpusReader />);
+    const trigger = page.getByRole("button", {
+      name: "Entry 11426",
+      exact: true,
+    });
+    await trigger.click();
+    const url = window.location.href;
+    await page.getByRole("button", { name: "Next entry", exact: true }).click();
+    await page.getByRole("tab", { name: "Source", exact: true }).click();
+    await expect
+      .element(page.getByRole("dialog", { name: "Entry details", exact: true }))
+      .toBeVisible();
+    expect(
+      document.querySelector(".reader-dialog[open]")!.textContent,
+    ).toContain("OpenITI synthetic visual fixture");
+    expect(window.location.href).toBe(url);
+    await page.screenshot({
+      path: `../../.runtime/visual-qa/reader-entry-${innerWidth}.png`,
+    });
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement?.textContent).toBe("Entry 11426");
+  });
+
+  it("fits long names, enlarged text and both drawers at 320px and 736px", async () => {
+    const original = { width: innerWidth, height: innerHeight };
+    chapterTitle =
+      "This is a long chapter name but we need to be able to handle it";
+    try {
+      await page.viewport(320, 844);
+      document.documentElement.style.fontSize = "200%";
+      root.render(<CorpusReader />);
+      const trigger = page.getByRole("button", {
+        name: "Contents: " + chapterTitle,
+        exact: true,
+      });
+      await expect.element(trigger).toBeVisible();
+      await trigger.click();
+      await expect
+        .element(page.getByRole("dialog", { name: "Contents", exact: true }))
+        .toBeVisible();
+      const dialog = document.querySelector(".reader-dialog[open]")!;
+      expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth + 1);
+      const heading = document.querySelector(
+        "#reader-nav-panel h3",
+      ) as HTMLElement;
+      expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth + 1);
+      expect(heading.scrollHeight).toBeLessThanOrEqual(
+        heading.clientHeight + 1,
+      );
+      await page.screenshot({
+        path: `../../.runtime/visual-qa/reader-narrow-enlarged-${original.width}.png`,
+      });
+      await page
+        .getByRole("button", { name: "Close contents", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Reading settings", exact: true })
+        .click();
+      const settings = document.querySelector(".reader-dialog[open]")!;
+      expect(settings.scrollWidth).toBeLessThanOrEqual(
+        settings.clientWidth + 1,
+      );
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      document.documentElement.style.fontSize = "";
+      await page.viewport(736, 844);
+      await trigger.click();
+      await expect
+        .poll(() =>
+          document
+            .querySelector(".reader-current")
+            ?.getAttribute("aria-expanded"),
+        )
+        .toBe("true");
+      expect(document.querySelector(".reader-dialog[open]")).toBeNull();
+      expect(
+        document.querySelector(".reader-nav-column")?.hasAttribute("inert"),
+      ).toBe(false);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+        document.documentElement.clientWidth,
+      );
+      await page.screenshot({
+        path: `../../.runtime/visual-qa/reader-midwidth-${original.width}.png`,
+      });
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(original.width, original.height);
+    }
   });
 
   it("keeps translation actions compact and usable", async () => {

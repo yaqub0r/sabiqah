@@ -235,14 +235,95 @@ export const reviewCorpusListItemSchema = z
   })
   .strict();
 
+export const readingPageSchema = z.strictObject({
+  volume: z.number().int().positive(),
+  page: z.number().int().nonnegative().nullable(),
+  itemIds: z.array(z.string().min(1)).min(1),
+});
+export type ReadingPage = z.infer<typeof readingPageSchema>;
+
+/** A page owns the records that start there. Whole records are never split or
+ * copied; unpaginated passages have an explicit null page, not an invented one. */
+export function projectReadingPages(
+  items: readonly {
+    id: string;
+    volume: number;
+    sequence: number;
+    printedPageStart: number | null;
+  }[],
+): ReadingPage[] {
+  const pages = new Map<string, ReadingPage>();
+  for (const item of [...items].sort(
+    (a, b) =>
+      a.volume - b.volume ||
+      a.sequence - b.sequence ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  )) {
+    const key = `${item.volume}:${item.printedPageStart}`;
+    let page = pages.get(key);
+    if (!page) {
+      page = { volume: item.volume, page: item.printedPageStart, itemIds: [] };
+      pages.set(key, page);
+    }
+    page.itemIds.push(item.id);
+  }
+  return [...pages.values()].sort(
+    (a, b) =>
+      a.volume - b.volume || (a.page ?? Infinity) - (b.page ?? Infinity),
+  );
+}
+
 export const reviewCorpusIndexSchema = z
   .object({
     schemaVersion: z.enum(["2.0.0", "3.0.0", "4.0.0", "5.0.0"]),
     corpusId: identifier,
     items: z.array(reviewCorpusListItemSchema),
+    readingPages: z.array(readingPageSchema).optional(),
+    volumes: z
+      .array(
+        z.strictObject({
+          volume: z.number().int().positive(),
+          title: z.string().min(1),
+          description: z.string().min(1).optional(),
+        }),
+      )
+      .optional(),
   })
   .strict()
   .superRefine((index, context) => {
+    if (
+      index.readingPages &&
+      !(() => {
+        const expected = projectReadingPages(index.items);
+        return (
+          expected.length === index.readingPages.length &&
+          expected.every((page, i) => {
+            const actual = index.readingPages![i]!;
+            return (
+              actual.volume === page.volume &&
+              actual.page === page.page &&
+              actual.itemIds.length === page.itemIds.length &&
+              actual.itemIds.every((id, j) => id === page.itemIds[j])
+            );
+          })
+        );
+      })()
+    ) {
+      context.addIssue({
+        code: "custom",
+        message:
+          "Reading pages must reference every indexed record exactly once in book order.",
+      });
+    }
+    if (
+      index.volumes &&
+      new Set(index.volumes.map((v) => v.volume)).size !== index.volumes.length
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Duplicate volume metadata.",
+      });
+    }
     if (
       index.schemaVersion === "5.0.0" &&
       index.items.some((item) => !item.cohortId)

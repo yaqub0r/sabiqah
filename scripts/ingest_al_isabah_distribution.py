@@ -2,6 +2,7 @@
 """Ingest an Al-Isabah distribution into Sabiqah's immutable reader corpus."""
 
 from __future__ import annotations
+from reading_pages import reading_pages
 
 import argparse
 import hashlib
@@ -901,6 +902,7 @@ def ingest(
         fingerprint_items.append(fingerprint_item)
     candidate_fingerprint = digest_bytes(canonical_json({
         "schemaVersion": SCHEMA_VERSION,
+        "readingProjection": "atomic-page-references-1",
         "distributionManifestSha256": digest_file(distribution / "manifest.json"),
         "legacyBindings": legacy_binding_records,
         "cohorts": cohorts,
@@ -974,7 +976,8 @@ def ingest(
         "exclusions": base_exclusions["counts"],
         "volumes": volumes,
     }
-    index = {"schemaVersion": SCHEMA_VERSION, "corpusId": corpus_id, "items": index_items}
+    index = {"schemaVersion": SCHEMA_VERSION, "corpusId": corpus_id, "items": index_items,
+             "readingPages": reading_pages(index_items)}
     quarantine = {**base_quarantine, "corpusId": corpus_id, "sourceInventoryCount": counts["sourceInventory"], "publicItemCount": len(items), "quarantinedCount": len(quarantine_records)}
     exclusions = {**base_exclusions, "corpusId": corpus_id}
     write_json(output / "summary.json", summary)
