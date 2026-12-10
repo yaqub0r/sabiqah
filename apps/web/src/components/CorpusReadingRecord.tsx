@@ -286,6 +286,10 @@ export function ReadingRecord({
       ),
     ),
   ];
+  const pageLabel =
+    pages.length === 1
+      ? `p. ${pages[0]}`
+      : `pp. ${pages.every((page, i) => i === 0 || page === pages[i - 1]! + 1) ? `${pages[0]}–${pages.at(-1)}` : pages.join(", ")}`;
   const englishLength = item.segments.reduce(
     (total, segment) => total + segment.english.trim().length,
     0,
@@ -348,7 +352,7 @@ export function ReadingRecord({
                 ? `Entry ${item.printedEntryNumber}`
                 : "Translated passage"}
             </button>
-            {pages.length > 0 && ` · p. ${pages.join("–")}`}
+            {pages.length > 0 && <span>{pageLabel}</span>}
             <span className="reader-record-status">
               {reviewed
                 ? "Human reviewed"
@@ -357,13 +361,9 @@ export function ReadingRecord({
                   : "Review state unavailable"}
             </span>
             {biographyEdition() && (
-              <>
-                {" "}
-                ·{" "}
-                <a href={biographyRoot() + "#" + encodeURIComponent(item.id)}>
-                  Cite this edition
-                </a>
-              </>
+              <a href={biographyRoot() + "#" + encodeURIComponent(item.id)}>
+                Cite this edition
+              </a>
             )}
           </p>
           <div>
