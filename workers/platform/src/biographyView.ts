@@ -1,10 +1,106 @@
 import { biographyReuse } from "../../../packages/release-model/src/bookReuse";
 import { renderBookPage } from "./bookViewHtml";
-import { parseReviewCorpusSummary } from "../../../packages/release-model/src/reviewCorpus";
+import {
+  parseReviewCorpusSummary,
+  type ReviewCorpusSummary,
+} from "../../../packages/release-model/src/reviewCorpus";
 import {
   type BiographyManifest,
   readVerified,
 } from "../../../packages/release-model/src/bookView";
+
+export function biographyAboutHtml(
+  manifest: BiographyManifest,
+  summary: ReviewCorpusSummary,
+) {
+  if (!("cohorts" in summary.corpus) || summary.corpus.id !== manifest.corpusId)
+    throw Error("Invalid biography rights summary");
+  // Superseded cohorts remain in the immutable history but no longer supply text.
+  const active = summary.corpus.cohorts.filter(
+    (cohort) => cohort.membership.itemCount > 0,
+  );
+  const reuse = biographyReuse(summary);
+  reuse.items.push(
+    ...new Set(
+      active.flatMap((cohort) => [
+        "Arabic transcription: " +
+          cohort.rights.arabicSource.attribution +
+          " (" +
+          cohort.rights.arabicSource.license.spdx +
+          ").",
+        "English translation credit: " +
+          cohort.rights.englishTranslation.attribution +
+          ".",
+      ]),
+    ),
+  );
+  for (const cohort of active) {
+    const license = cohort.rights.arabicSource.license;
+    if (!reuse.links.some((link) => link.url === license.url))
+      reuse.links.push({
+        label: "Arabic source notice: " + license.spdx,
+        url: license.url,
+      });
+  }
+  const pinned = `/works/${manifest.book}/editions/${manifest.edition}/`;
+  const about = [
+    reuse,
+    ...manifest.about.map((section) =>
+      section.id === "source"
+        ? {
+            ...section,
+            title:
+              active.length === 1
+                ? "Current distribution"
+                : "Distributions in this edition",
+            paragraphs: section.paragraphs.filter(
+              (p) =>
+                p !==
+                "This retained public corpus combines independently attributed source cohorts.",
+            ),
+            links: section.links.map((link) =>
+              link.label === "Canonical public distribution"
+                ? { ...link, label: "View public distribution" }
+                : link,
+            ),
+          }
+        : section,
+    ),
+    {
+      id: "source-and-review",
+      title: "Edition and review",
+      paragraphs: [
+        manifest.scope,
+        manifest.review,
+        "Working English accompanies the Arabic source. Page references are not scan-verified. Each record carries its source, review evidence and unresolved questions.",
+      ],
+      items: [],
+      links: [
+        { label: "Coverage and review", url: pinned + "coverage/" },
+        {
+          label: "Public exclusion report",
+          url: "/api/corpus/al-isabah/exclusions?edition=" + manifest.edition,
+        },
+        {
+          label: "Canonical book issues and corrections",
+          url: "https://github.com/" + manifest.source.repository + "/issues",
+        },
+        {
+          label: "Sabiqah reader corrections",
+          url: "https://github.com/yaqub0r/sabiqah/issues",
+        },
+      ],
+    },
+  ];
+  // Old About fragments now land at the consolidated notice for that same edition.
+  const aliases = summary.corpus.cohorts
+    .map((_, i) => `<span id="cohort-${i + 1}" aria-hidden="true"></span>`)
+    .join("");
+  return renderBookPage({ ...manifest, about }, "about", true).replace(
+    '<h2 id="reuse-and-credit">',
+    aliases + '<h2 id="reuse-and-credit">',
+  );
+}
 
 export async function biographyPage(
   request: Request,
@@ -40,11 +136,6 @@ export async function biographyPage(
         if (page === "about") el.setAttribute("id", "book:top");
       },
     })
-    .on(".book-edition-note", {
-      element(el) {
-        el.prepend(manifest.scope + " ");
-      },
-    })
     .on("main a[href]", {
       element(el) {
         const href = el.getAttribute("href");
@@ -60,92 +151,11 @@ export async function biographyPage(
     const summary = parseReviewCorpusSummary(
       JSON.parse(await readVerified(object, manifest.resources.summary)),
     );
-    if (
-      !("cohorts" in summary.corpus) ||
-      summary.corpus.id !== manifest.corpusId
-    )
-      throw Error("Invalid biography rights summary");
-    const about = [
-      biographyReuse(summary),
-      ...manifest.about,
-      {
-        id: "source-and-review",
-        title: "Source limits and corrections",
-        paragraphs: [
-          manifest.review,
-          "Page references are not scan-verified. Each record carries its source, review evidence and unresolved questions.",
-        ],
-        items: [],
-        links: [
-          { label: "Coverage and review", url: pinned + "coverage/" },
-          {
-            label: "Public exclusion report",
-            url: "/api/corpus/al-isabah/exclusions?edition=" + manifest.edition,
-          },
-          {
-            label: "Canonical book issues and corrections",
-            url: "https://github.com/" + manifest.source.repository + "/issues",
-          },
-          {
-            label: "Sabiqah reader corrections",
-            url: "https://github.com/yaqub0r/sabiqah/issues",
-          },
-        ],
-      },
-      ...[...summary.corpus.cohorts]
-        .sort((a, b) => b.membership.itemCount - a.membership.itemCount)
-        .map((cohort, i) => ({
-          id: "cohort-" + (i + 1),
-          title:
-            (cohort.kind === "distribution-v2"
-              ? "Public distribution "
-              : "Retained source ") + cohort.id.split(":").at(-1),
-          paragraphs: [
-            "Cohort " +
-              cohort.id +
-              ". " +
-              cohort.membership.itemCount +
-              " public records. Rights matrix " +
-              cohort.rights.matrix.id +
-              ".",
-          ],
-          items: [
-            "Arabic source: " +
-              cohort.rights.arabicSource.attribution +
-              " (" +
-              cohort.rights.arabicSource.license.spdx +
-              ")",
-            ...cohort.rights.excludedMaterial.map(
-              (material) => "Excluded from these terms: " + material,
-            ),
-            "English: " +
-              cohort.rights.englishTranslation.attribution +
-              " (" +
-              cohort.rights.englishTranslation.license.spdx +
-              ")",
-          ],
-          links: [
-            {
-              label: "Arabic source repository",
-              url: cohort.source.repository,
-            },
-            {
-              label: "Arabic reuse terms",
-              url: cohort.rights.arabicSource.license.url,
-            },
-            {
-              label: "English reuse terms",
-              url: cohort.rights.englishTranslation.license.url,
-            },
-          ],
-        })),
-    ];
     rewriter.on("main", {
       element(el) {
-        el.setInnerContent(
-          renderBookPage({ ...manifest, about }, "about", true),
-          { html: true },
-        );
+        el.setInnerContent(biographyAboutHtml(manifest, summary), {
+          html: true,
+        });
       },
     });
   }
