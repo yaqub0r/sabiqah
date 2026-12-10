@@ -43,6 +43,12 @@ export function biographyAboutHtml(
       });
   }
   const pinned = `/works/${manifest.book}/editions/${manifest.edition}/`;
+  const { entries, passages } = summary.counts;
+  const scope = `${entries.toLocaleString("en-US")} ${entries === 1 ? "biography" : "biographies"} and ${passages.toLocaleString("en-US")} contextual ${passages === 1 ? "passage" : "passages"}.`;
+  const review = manifest.review.replace(
+    "Human scholarly review is ongoing. Canonical promotion is blocked.",
+    "Working edition. Scholarly review is ongoing.",
+  );
   const about = [
     reuse,
     ...manifest.about.map((section) =>
@@ -70,8 +76,8 @@ export function biographyAboutHtml(
       id: "source-and-review",
       title: "Edition and review",
       paragraphs: [
-        manifest.scope,
-        manifest.review,
+        scope,
+        review,
         "Working English accompanies the Arabic source. Page references are not scan-verified. Each record carries its source, review evidence and unresolved questions.",
       ],
       items: [],
