@@ -156,12 +156,41 @@ try {
       assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
       if (label === "home" || label === "books") {
         for (const book of ["al-isabah", "sahih-al-bukhari"]) {
-          assert(
-            (await page.locator(`main a[href="/works/${book}/"]`).count()) > 0,
+          const read = page.locator(`.book-card a[href="/works/${book}/"]`);
+          const about = page.locator(
+            `.book-card a[href="/works/${book}/about/"]`,
           );
           assert.equal(
-            await page.locator(`main a[href="/works/${book}/about/"]`).count(),
+            await read.count(),
             1,
+            `${book} has a single Read action per card`,
+          );
+          assert.match(await read.innerText(), /^Read /);
+          assert.equal(await about.count(), 1);
+          assert.equal(
+            await about.evaluate(
+              (link) => getComputedStyle(link).textDecorationLine,
+            ),
+            "underline",
+          );
+          assert.ok(
+            await read.evaluate((link) => {
+              const style = getComputedStyle(link);
+              return (
+                style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+                style.textDecorationLine === "none"
+              );
+            }),
+            `${book} Read uses a filled button`,
+          );
+          await page.keyboard.press("Tab");
+          await read.focus();
+          assert.ok(
+            await read.evaluate(
+              (link) =>
+                link.matches(":focus-visible") &&
+                getComputedStyle(link).outlineStyle !== "none",
+            ),
           );
         }
       }

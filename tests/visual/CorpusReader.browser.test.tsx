@@ -240,7 +240,9 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: string | URL | Request) => {
-      const path = typeof input === "string" ? input : input.toString();
+      const path = (
+        typeof input === "string" ? input : input.toString()
+      ).replace(/\?edition=link-role-fixture$/, "");
       if (path === "/api/session") {
         return response({
           identity: {
@@ -367,11 +369,31 @@ beforeEach(() => {
 
 afterEach(() => {
   root.unmount();
+  delete document.body.dataset.biographyEdition;
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
 });
 
 describe("CorpusReader presentation quality", () => {
+  it("visually distinguishes reader panel actions from navigation links", async () => {
+    document.body.dataset.biographyEdition = "link-role-fixture";
+    root.render(<CorpusReader />);
+    const action = page.getByRole("button", { name: "Chapter info" });
+    await expect.element(action).toBeVisible();
+    expect(getComputedStyle(action.element()).textDecorationLine).toBe("none");
+    const citation = page
+      .getByRole("link", { name: "Cite this edition" })
+      .first();
+    await expect.element(citation).toBeVisible();
+    expect(getComputedStyle(citation.element()).textDecorationLine).toBe(
+      "underline",
+    );
+    await action.click();
+    await expect
+      .element(page.getByRole("dialog", { name: "Chapter info" }))
+      .toBeVisible();
+  });
+
   it("applies and saves the reader theme with one filled radio indicator", async () => {
     root.render(<CorpusReader />);
     const settings = page.getByRole("button", { name: "Reading settings" });

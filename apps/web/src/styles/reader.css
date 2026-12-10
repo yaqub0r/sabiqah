@@ -112,6 +112,7 @@
   line-height: 1.45;
   white-space: normal;
 }
+.reader-experience a:focus-visible,
 .reader-experience button:focus-visible,
 .reader-experience input:focus-visible,
 .reader-dialog :focus-visible {
@@ -349,15 +350,17 @@
   font-size: 0.875rem;
   margin: 1.25rem 0 0.5rem;
 }
-.reader-experience .reader-text-button,
+.reader-experience :is(.reader-text-button, .reader-entry-link),
 .reader-dialog .reader-text-button {
   background: transparent;
   color: var(--green);
   border: 0;
-  padding: 0.4rem 0;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  padding: 0.4rem 0.5rem;
   font-size: 0.875rem;
+}
+.reader-experience :is(.reader-text-button, .reader-entry-link):hover,
+.reader-dialog .reader-text-button:hover {
+  background: var(--green-light);
 }
 .reader-help {
   color: var(--muted);
@@ -497,13 +500,8 @@
   line-height: 2;
 }
 .reader-experience .reader-entry-link {
-  padding: 0.1rem 0;
-  background: transparent;
-  color: var(--green);
-  border: 0;
+  padding-block: 0.1rem;
   font-size: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 .reader-record-status {
   border: 1px solid var(--line);
