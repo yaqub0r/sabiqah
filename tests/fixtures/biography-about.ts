@@ -2,6 +2,7 @@ import example from "../../docs/book-views/v1/example/manifest.json";
 import pins from "../../evidence/releases/al-isabah-material-rights.json";
 import type { BiographyManifest } from "../../packages/release-model/src/bookView";
 const commit = "2ffee44d01d9f173ec81f48d4cd6c6faca0a746c";
+export const counts = { entries: 12303, passages: 1405 };
 export const manifest = {
   ...example,
   book: "al-isabah",

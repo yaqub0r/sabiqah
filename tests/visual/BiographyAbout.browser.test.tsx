@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { biographyAboutHtml } from "../../workers/platform/src/biographyView";
 import type { ReviewCorpusSummary } from "../../packages/release-model/src/reviewCorpus";
-import { manifest, cohort } from "../fixtures/biography-about";
+import { manifest, cohort, counts } from "../fixtures/biography-about";
 import "../../apps/web/src/styles/global.css";
 
 afterEach(() => {
@@ -12,6 +12,7 @@ afterEach(() => {
 
 it("keeps consolidated current-edition information and long text readable", async () => {
   const summary = {
+    counts,
     corpus: {
       id: manifest.corpusId,
       cohorts: [
