@@ -72,6 +72,35 @@ permissions, storage protections, or publication authority. See [#165](https://g
 
 ## Version and producer negotiation
 
+### Reader page projection (#39)
+
+New consumer indexes include `readingPages`: one object per source page with
+`volume`, `page`, and ordered `itemIds`. These are references, with no copied
+Arabic, English, provenance, or review evidence. A record belongs to the page
+where it begins and remains whole, even when it spans multiple pages. Records
+without a source page use an explicit `null` page and remain reachable through
+Unpaginated passages. The validator checks the complete projection against the
+index. The projection version participates in the candidate fingerprint, so
+adding it cannot overwrite an older immutable corpus.
+
+The reader composes 1, 2, 3, 4, 5, 10, or 20 source pages and fetches each needed
+verified storage section once. The existing 25-page storage objects and their
+identifiers remain valid. Older pinned indexes are projected to the same
+one-page references in memory; no immutable edition is rewritten or repointed.
+The URL retains `volume`, `page`, `size`, optional `review=reviewed|unreviewed`,
+and `reading=unread`. Existing `section` links and entry fragments still resolve.
+Browser history restores the reading window; changing size retains its start.
+
+Optional index `volumes` metadata supplies full titles and descriptions when a
+producer provides them. Without that metadata, the reader uses `Volume N`.
+Titles wrap in every selector, drawer and information view. Preferences live
+in a separate settings drawer; navigation slides left to release reading space
+and overlays the reader only at mobile widths. Text-size and reading-mode
+preferences are local to the browser. Review and progress actions retain their
+existing authorization, corpus binding and append-only behavior.
+
+### Supported distribution versions
+
 Distribution-manifest schema `2.0.0` is the only format accepted for a new
 ingestion. Its record shards may contain the backward-compatible `2.0.0` and
 `2.1.0` record shapes. A `2.1.0` record may omit body text only when it declares

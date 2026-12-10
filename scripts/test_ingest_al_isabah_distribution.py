@@ -677,6 +677,10 @@ class AlIsabahDistributionIngestionTests(unittest.TestCase):
             )
             activation = ingest(*args)
             summary = json.loads((root / "output" / "summary.json").read_text(encoding="utf-8"))
+            index = json.loads((root / "output" / "index.json").read_text(encoding="utf-8"))
+            self.assertEqual(sorted(item_id for page in index["readingPages"] for item_id in page["itemIds"]),
+                             sorted(item["id"] for item in index["items"]))
+            self.assertTrue(all(set(page) == {"volume", "page", "itemIds"} for page in index["readingPages"]))
             item = json.loads((root / "output" / "items" / "isabah-entry-00000001.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["schemaVersion"], "5.0.0")
             self.assertNotIn("rights", summary["corpus"])

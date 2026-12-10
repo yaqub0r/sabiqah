@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normalizeHonorificSearch } from "@sabiqah/release-model";
 
 import { CorpusReader, englishReadingBlocks } from "./CorpusReader";
@@ -140,6 +140,16 @@ const untranslatedItem = {
   })),
 };
 
+beforeEach(() => {
+  localStorage.clear();
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+  };
+});
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -160,8 +170,8 @@ function indexedItem(record: ReturnType<typeof item>, recordSectionId: string) {
     sequence: record.sequence,
     printedEntryNumber: record.printedEntryNumber,
     volume: record.volume,
-    printedPageStart: 126,
-    printedPageEnd: 150,
+    printedPageStart: recordSectionId === sectionId ? 3 : 126,
+    printedPageEnd: recordSectionId === sectionId ? 3 : 126,
     sectionId: recordSectionId,
     titleEn: record.title.en,
     titleAr: record.title.ar,
@@ -401,7 +411,7 @@ describe("CorpusReader", () => {
     ).toBeTruthy();
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledOnce());
 
-    fireEvent.click(screen.getByRole("button", { name: /Pages 1–25/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Pages 1–5/ }));
 
     expect(
       await screen.findByText(firstItem.segments[0]!.english),
@@ -417,7 +427,12 @@ describe("CorpusReader", () => {
       await screen.findByText(firstItem.segments[0]!.english),
     ).toBeTruthy();
     expect(window.location.hash).toBe("");
-    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(
+      scrollIntoView.mock.contexts.filter(
+        (target) =>
+          target instanceof HTMLElement && target.id === linkedItem.id,
+      ),
+    ).toHaveLength(1);
   });
 
   it("replaces an existing entry hash when opening a search result", async () => {
@@ -492,7 +507,7 @@ describe("CorpusReader", () => {
     ).toBeTruthy();
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledOnce());
 
-    fireEvent.click(screen.getByRole("button", { name: /Pages 1–25/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Pages 1–5/ }));
     expect(
       await screen.findByText(firstItem.segments[0]!.english),
     ).toBeTruthy();
@@ -508,9 +523,13 @@ describe("CorpusReader", () => {
     expect(
       await screen.findByText(linkedItem.segments[0]!.english),
     ).toBeTruthy();
-    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(2));
-    expect(scrollIntoView.mock.contexts[1]).toBe(
-      document.getElementById(linkedItem.id),
+    await waitFor(() =>
+      expect(
+        scrollIntoView.mock.contexts.filter(
+          (target) =>
+            target instanceof HTMLElement && target.id === linkedItem.id,
+        ),
+      ).toHaveLength(2),
     );
   });
 
@@ -654,9 +673,10 @@ describe("CorpusReader", () => {
     render(<CorpusReader />);
 
     expect(
-      ((await screen.findByLabelText("Reading volume")) as HTMLSelectElement)
-        .value,
-    ).toBe("8");
+      (
+        await screen.findByRole("button", { name: "Contents: Volume 8" })
+      ).getAttribute("aria-expanded"),
+    ).toBe("true");
     expect(screen.queryByText("Coverage by source volume")).toBeNull();
     expect(
       await screen.findByText("The first short translated record."),
@@ -943,13 +963,15 @@ describe("CorpusReader", () => {
 
     render(<CorpusReader />);
 
+    expect(await screen.findByRole("heading", { name: "Page 3" })).toBeTruthy();
     expect(
-      await screen.findByRole("heading", { name: "Pages 1–25" }),
+      screen
+        .getByRole("button", { name: "Contents: Volume 8" })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+    expect(
+      await screen.findByText("The first short translated record."),
     ).toBeTruthy();
-    expect(
-      (screen.getByLabelText("Reading volume") as HTMLSelectElement).value,
-    ).toBe("8");
-    expect(screen.getByText("The first short translated record.")).toBeTruthy();
     expect(
       screen.getByText("English text is contained in the entry heading."),
     ).toBeTruthy();
@@ -965,6 +987,8 @@ describe("CorpusReader", () => {
     expect(
       await screen.findByRole("button", { name: "Mark unread" }),
     ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reading settings" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Entries" }));
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Hide translations I’ve read" }),
     );
@@ -978,7 +1002,7 @@ describe("CorpusReader", () => {
     ).toBeTruthy();
     fireEvent.click(
       screen.getByRole("checkbox", {
-        name: "Hide human-reviewed translations",
+        name: "Reviewed records",
       }),
     );
     expect(screen.queryByText("The first short translated record.")).toBeNull();
@@ -986,7 +1010,7 @@ describe("CorpusReader", () => {
       screen.getByText("English text is contained in the entry heading."),
     ).toBeTruthy();
     expect(
-      screen.getByText("Showing 1 of 2 records in this section"),
+      screen.getAllByText("Showing 1 of 2 records in this section")[0],
     ).toBeTruthy();
     await waitFor(() =>
       expect(

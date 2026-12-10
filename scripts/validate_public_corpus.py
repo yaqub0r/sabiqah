@@ -11,6 +11,7 @@ import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from reading_pages import reading_pages
 
 from rebuild_al_isabah_public_corpus import (
     FORBIDDEN_PUBLIC_PATTERNS,
@@ -473,6 +474,12 @@ def validate(
     if not isinstance(items, list):
         errors.append("index: items must be a list")
         items = []
+    if "readingPages" in index:
+        try:
+            if index["readingPages"] != reading_pages(items):
+                errors.append("index: atomic reading pages differ from indexed record order or membership")
+        except (KeyError, TypeError):
+            errors.append("index: cannot validate atomic reading pages")
     ids: set[str] = set()
     unresolved = 0
     needs_attention = 0
