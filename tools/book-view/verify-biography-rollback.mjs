@@ -245,7 +245,7 @@ try {
   );
   await page
     .getByRole("heading", {
-      name: "Public distribution " + latest.item.cohortId.split(":").at(-1),
+      name: "Reuse and credit",
       exact: true,
     })
     .waitFor();

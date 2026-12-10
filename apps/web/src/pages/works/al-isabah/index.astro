@@ -1,14 +1,12 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { CorpusReader } from "../../../components/CorpusReader";
-import { alIsabahSource } from "../../../lib/al-isabah-source";
 
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 
 <BaseLayout title="Al-Isabah fi Tamyiz al-Sahabah">
   <section class="shell reader-shell">
-    <p class="eyebrow">Working translation · transparent review</p>
     <div class="section-heading">
       <div>
         <h1>Al-Isabah fi Tamyiz al-Sahabah</h1>
@@ -16,18 +14,9 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           الإصابة في تمييز الصحابة
         </p>
       </div>
-      <span class="badge warning">Canonical promotion blocked</span>
     </div>
-    <p class="book-edition-note">
-      Working English · Human scholarly review is ongoing.
-      Digital Arabic source: <a href={alIsabahSource.machineText.sourceUrl}
-        >OpenITI</a
-      >.
-      Page references are not scan-verified.
-    </p>
     <nav class="book-navigation" aria-label="Al-Isabah tools">
-      <a href="/works/al-isabah/about/">About this book, sources, and reuse</a>
-      <a href="/works/al-isabah/coverage/">View the live coverage dashboard</a>
+      <a href="/works/al-isabah/about/">About this book</a>
     </nav>
     <CorpusReader client:load siteKey={siteKey} />
   </section>

@@ -203,10 +203,18 @@ try {
             .count(),
           0,
         );
-        assert(
-          (await page.locator(".book-edition-note").innerText()).includes(
-            "not scan-verified",
-          ),
+        assert.equal(await page.locator(".book-edition-note").count(), 0);
+        assert.equal(
+          await page
+            .getByText("Canonical promotion blocked", { exact: true })
+            .count(),
+          0,
+        );
+        assert.equal(
+          await page
+            .locator('.book-navigation a[href="/works/al-isabah/coverage/"]')
+            .count(),
+          0,
         );
       }
       if (label === "bukhari-about") {
