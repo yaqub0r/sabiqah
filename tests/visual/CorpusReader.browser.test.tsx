@@ -180,6 +180,22 @@ function rectanglesOverlap(a: DOMRect, b: DOMRect) {
   );
 }
 
+async function settleReaderLayout() {
+  await document.fonts.ready;
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  await Promise.all(
+    document
+      .getAnimations()
+      .map((animation) => animation.finished.catch(() => {})),
+  );
+}
+
+function expectWithinViewport(element: Element) {
+  const rect = element.getBoundingClientRect();
+  expect(rect.left).toBeGreaterThanOrEqual(-1);
+  expect(rect.right).toBeLessThanOrEqual(innerWidth + 1);
+}
+
 beforeEach(() => {
   sectionLoadGate = undefined;
   chapterTitle = undefined;
@@ -567,7 +583,9 @@ describe("CorpusReader presentation quality", () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
       document.documentElement.clientWidth,
     );
+    await settleReaderLayout();
     await page.screenshot({
+      element: document.querySelector(".reader-toolbar")!,
       path: `../../.runtime/visual-qa/reader-closed-${innerWidth}.png`,
     });
   });
@@ -582,11 +600,16 @@ describe("CorpusReader presentation quality", () => {
     });
     await expect.element(trigger).toBeVisible();
     if (innerWidth <= 600) await trigger.click();
+    await settleReaderLayout();
     const title = document.querySelector("#reader-nav-panel h3") as HTMLElement;
     expect(title.textContent).toBe(chapterTitle);
     expect(title.scrollHeight).toBeLessThanOrEqual(title.clientHeight + 1);
     expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth + 1);
+    expectWithinViewport(title);
     await page.screenshot({
+      element: document.querySelector(
+        ".reader-dialog[open], .reader-nav-column",
+      )!,
       path: `../../.runtime/visual-qa/reader-long-chapter-${innerWidth}.png`,
     });
     await page
@@ -637,8 +660,11 @@ describe("CorpusReader presentation quality", () => {
     await page.getByRole("button", { name: "3", exact: true }).click();
     expect(window.location.search).toContain("size=3");
     const dialog = document.querySelector(".reader-dialog[open]")!;
+    await settleReaderLayout();
+    expectWithinViewport(dialog);
     expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth + 1);
     await page.screenshot({
+      element: dialog,
       path: `../../.runtime/visual-qa/reader-settings-${innerWidth}.png`,
     });
     await page.getByRole("button", { name: "Done", exact: true }).click();
@@ -664,7 +690,9 @@ describe("CorpusReader presentation quality", () => {
       document.querySelector(".reader-dialog[open]")!.textContent,
     ).toContain("OpenITI synthetic visual fixture");
     expect(window.location.href).toBe(url);
+    await settleReaderLayout();
     await page.screenshot({
+      element: document.querySelector(".reader-dialog[open]")!,
       path: `../../.runtime/visual-qa/reader-entry-${innerWidth}.png`,
     });
     await userEvent.keyboard("{Escape}");
@@ -689,7 +717,16 @@ describe("CorpusReader presentation quality", () => {
         .element(page.getByRole("dialog", { name: "Contents", exact: true }))
         .toBeVisible();
       const dialog = document.querySelector(".reader-dialog[open]")!;
+      await settleReaderLayout();
+      expectWithinViewport(dialog);
       expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth + 1);
+      for (const tab of dialog.querySelectorAll('[role="tab"]')) {
+        const label = document.createRange();
+        label.selectNodeContents(tab);
+        expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(
+          parseFloat(getComputedStyle(tab).lineHeight) + 1,
+        );
+      }
       const heading = document.querySelector(
         "#reader-nav-panel h3",
       ) as HTMLElement;
@@ -697,7 +734,9 @@ describe("CorpusReader presentation quality", () => {
       expect(heading.scrollHeight).toBeLessThanOrEqual(
         heading.clientHeight + 1,
       );
+      expectWithinViewport(heading);
       await page.screenshot({
+        element: dialog,
         path: `../../.runtime/visual-qa/reader-narrow-enlarged-${original.width}.png`,
       });
       await page
@@ -707,6 +746,8 @@ describe("CorpusReader presentation quality", () => {
         .getByRole("button", { name: "Reading settings", exact: true })
         .click();
       const settings = document.querySelector(".reader-dialog[open]")!;
+      await settleReaderLayout();
+      expectWithinViewport(settings);
       expect(settings.scrollWidth).toBeLessThanOrEqual(
         settings.clientWidth + 1,
       );
@@ -728,7 +769,10 @@ describe("CorpusReader presentation quality", () => {
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
         document.documentElement.clientWidth,
       );
+      await settleReaderLayout();
+      expectWithinViewport(document.querySelector("#reader-nav-panel h3")!);
       await page.screenshot({
+        element: document.querySelector(".reader-nav-column")!,
         path: `../../.runtime/visual-qa/reader-midwidth-${original.width}.png`,
       });
     } finally {
