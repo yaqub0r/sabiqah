@@ -388,22 +388,27 @@
   background: transparent;
   color: var(--green);
   border: 0;
-  font-size: 0.8125rem;
+  font-size: inherit;
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 .reader-record-status {
-  margin-left: 0.75rem;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: normal;
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  padding: 0.1em 0.55em;
 }
 .reader-experience .record-number {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-transform: none;
   letter-spacing: normal;
+}
+.reader-experience .record-number a {
+  text-underline-offset: 0.25em;
 }
 .reader-experience .reader-reading > * {
   max-width: 44rem;
