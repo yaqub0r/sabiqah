@@ -6,7 +6,7 @@ import {
   readVerified,
   selectionKey,
   selectionSchema,
-} from "../../../packages/release-model/src/bookView";
+} from "../../../packages/release-model/src/bookView.ts";
 
 export async function loadBookEdition(
   bucket: R2Bucket,

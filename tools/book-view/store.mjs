@@ -1,4 +1,5 @@
 import { biographyFiles, validateBiography } from "./biography.mjs";
+import { publishPhraseSearch } from "./phrase-search.mjs";
 import {
   biographyFormat,
   selectionKey,
@@ -88,6 +89,9 @@ export async function stage(bucket, candidate) {
         throw Error("Biography resource changed after validation");
       await immutable(bucket, prefix + "/" + name, bytes);
     }
+    await publishPhraseSearch(m, prefix, readSection, (key, bytes) =>
+      immutable(bucket, key, bytes),
+    );
   }
   // Only the manifest makes an edition visible to a permanent citation.
   await immutable(bucket, prefix + "/manifest.json", body);
@@ -97,6 +101,25 @@ export async function stage(bucket, candidate) {
     format: m.formatVersion,
     manifestSha256: digest,
     sections: m.sections.length,
+  };
+}
+
+export async function backfillPhraseSearch(bucket, manifest, prefix) {
+  if (manifest.formatVersion !== biographyFormat)
+    throw Error("Expected a verified biography edition");
+  await publishPhraseSearch(
+    manifest,
+    prefix,
+    async (id, expected) => {
+      const object = await bucket.get(prefix + "/sections/" + id + ".json");
+      if (!object) throw Error("Missing biography section");
+      return readVerified(object, expected);
+    },
+    (key, bytes) => immutable(bucket, key, bytes),
+  );
+  return {
+    edition: manifest.edition,
+    indexedSections: manifest.sections.length,
   };
 }
 
