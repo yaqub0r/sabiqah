@@ -615,11 +615,34 @@ describe("CorpusReader presentation quality", () => {
     await page
       .getByRole("button", { name: "Close contents", exact: true })
       .click();
+    const jump = page.getByRole("button", { name: "Go to page", exact: true });
+    const info = page.getByRole("button", {
+      name: "Chapter info",
+      exact: true,
+    });
+    for (const control of document.querySelectorAll<HTMLElement>(
+      ".reader-section-actions button",
+    )) {
+      expectWithinViewport(control);
+      expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+    await jump.click();
+    await expect
+      .element(page.getByRole("spinbutton", { name: "Go to page" }))
+      .toBeVisible();
     await page
-      .getByRole("button", { name: "Chapter info", exact: true })
+      .getByRole("button", { name: "Close contents", exact: true })
       .click();
+    await info.click();
     await expect
       .element(page.getByRole("dialog", { name: "Chapter info", exact: true }))
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByText("Page references are not scan-verified.", {
+          exact: false,
+        }),
+      )
       .toBeVisible();
     const heading = document.querySelector("dialog h3") as HTMLElement;
     expect(heading.textContent).toBe(chapterTitle);

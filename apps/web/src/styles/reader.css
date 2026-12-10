@@ -283,6 +283,13 @@
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+.reader-page-jump input {
+  flex: 1 1 0;
+}
+.reader-page-jump button {
+  flex: none;
+  min-height: 44px;
+}
 .reader-page-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
@@ -313,8 +320,8 @@
   container-type: inline-size;
 }
 .reader-experience .reading-section-header {
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--green);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
 }
 .reader-experience .reading-section-header h2 {
   font-size: clamp(1.75rem, 3vw, 2.5rem);
@@ -325,25 +332,19 @@
   font-size: 0.875rem;
   line-height: 1.6;
 }
-.reader-section-context {
+.reader-section-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.reader-section-context .eyebrow {
-  margin: 0;
-}
-.reader-section-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 0;
+  gap: 0 var(--space-4);
+}
+.reader-section-actions .reader-text-button {
+  min-height: 44px;
+}
+.reader-section-status:not(:empty) {
+  padding-block: var(--space-2);
   color: var(--muted);
   font-size: 0.8125rem;
-  border-bottom: 1px solid var(--line);
 }
 .reader-experience .reading-record h3 {
   font-family: Georgia, serif;
