@@ -156,6 +156,7 @@ const structuredRecord = {
 let root: Root;
 let chapterTitle: string | undefined;
 let sectionLoadGate: Promise<void> | undefined;
+let secondPageGroup: boolean;
 
 function response(body: unknown, ok = true) {
   return Promise.resolve({ ok, json: async () => body });
@@ -198,6 +199,7 @@ function expectWithinViewport(element: Element) {
 
 beforeEach(() => {
   sectionLoadGate = undefined;
+  secondPageGroup = false;
   chapterTitle = undefined;
   localStorage.clear();
   document.body.innerHTML = '<main class="shell" id="visual-root"></main>';
@@ -290,8 +292,10 @@ beforeEach(() => {
             sequence: item.sequence,
             printedEntryNumber: item.printedEntryNumber,
             volume: item.volume,
-            printedPageStart: 1,
-            printedPageEnd: 1,
+            printedPageStart:
+              secondPageGroup && item.id === structuredRecord.id ? 6 : 1,
+            printedPageEnd:
+              secondPageGroup && item.id === structuredRecord.id ? 6 : 1,
             sectionId,
             titleEn: item.title.en,
             titleAr: item.title.ar,
@@ -359,6 +363,38 @@ afterEach(() => {
 });
 
 describe("CorpusReader presentation quality", () => {
+  it("brings the destination heading into view from the section footer", async () => {
+    secondPageGroup = true;
+    root.render(<CorpusReader />);
+    const header = document.querySelector("#visual-root")!;
+    for (const direction of ["Next", "Previous"]) {
+      await page.getByRole("button", { name: direction + " section" }).click();
+      const expected = direction === "Next" ? "Page 6" : "Pages 1–5";
+      await expect
+        .element(page.getByRole("heading", { name: expected, exact: true }))
+        .toHaveFocus();
+      await settleReaderLayout();
+      const heading = header.querySelector(".reading-section-header h2")!;
+      const toolbar = header.querySelector(".reader-toolbar")!;
+      expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        toolbar.getBoundingClientRect().bottom - 1,
+      );
+      expect(heading.getBoundingClientRect().bottom).toBeLessThan(innerHeight);
+    }
+    const contents = page.getByRole("button", { name: "Contents: Volume 8" });
+    if (
+      document.querySelector(
+        '[aria-controls="reader-contents"][aria-expanded="false"]',
+      )
+    ) {
+      await contents.click();
+    }
+    await page.getByRole("tab", { name: "Sections", exact: true }).click();
+    await page.getByRole("button", { name: /^Page 6\b/ }).click();
+    await expect
+      .element(page.getByRole("heading", { name: "Page 6", exact: true }))
+      .toHaveFocus();
+  });
   it("reconciles the live URL anchor when asynchronous content resolves", async () => {
     root.unmount();
     let releaseSection!: () => void;
