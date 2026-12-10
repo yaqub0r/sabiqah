@@ -62,7 +62,11 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top right, #fff 0, var(--paper) 38rem);
+  background: radial-gradient(
+    circle at top right,
+    var(--page-glow, #fff) 0,
+    var(--paper) 38rem
+  );
 }
 a {
   color: var(--green);
@@ -179,7 +183,7 @@ button {
   padding: 0.72rem 1rem;
   border: 1px solid var(--green);
   border-radius: 0.35rem;
-  color: white;
+  color: var(--on-green, white);
   background: var(--green);
   font: inherit;
   font-weight: 750;
@@ -569,7 +573,7 @@ button {
 }
 .badge.warning {
   color: var(--warning);
-  background: #f5dfcb;
+  background: var(--warning-paper, #f5dfcb);
 }
 .breadcrumb {
   margin-bottom: 2rem;
@@ -593,7 +597,7 @@ button {
   margin: 1rem 0 2rem;
   padding: 1rem;
   border-left: 0.3rem solid var(--warning);
-  background: #f8e9d8;
+  background: var(--warning-paper, #f8e9d8);
 }
 .bilingual-segment {
   display: grid;
@@ -1173,7 +1177,7 @@ button {
   border-radius: 0.3rem;
   box-shadow: 0 0.5rem 1.5rem rgb(23 49 39 / 20%);
   background: var(--green);
-  color: white;
+  color: var(--on-green, white);
   cursor: pointer;
   font: 700 0.82rem/1.2 sans-serif;
 }
@@ -1209,7 +1213,7 @@ button {
   margin: 0;
   padding: 0.8rem 1rem;
   border-inline-start: 0.25rem solid var(--gold);
-  background: #fffaf1;
+  background: var(--raised-paper, #fffaf1);
 }
 .selection-report-close {
   position: absolute;
@@ -1250,7 +1254,7 @@ button {
 .record-evidence[open] {
   padding: 1.25rem;
   border: 1px solid var(--line);
-  background: #fffaf1;
+  background: var(--raised-paper, #fffaf1);
 }
 .record-evidence section {
   margin-top: 1.5rem;
@@ -1299,7 +1303,7 @@ button {
 .proposal-ready {
   padding: clamp(1.25rem, 4vw, 2.5rem);
   border: 1px solid var(--line);
-  background: #fffaf1;
+  background: var(--raised-paper, #fffaf1);
 }
 .review-editor form,
 .enrollment-card form {
@@ -1318,7 +1322,7 @@ textarea {
   padding: 0.8rem;
   border: 1px solid #a99e89;
   border-radius: 0.25rem;
-  background: white;
+  background: var(--field-paper, white);
   color: var(--ink);
   font: inherit;
 }
@@ -1352,7 +1356,7 @@ fieldset {
 .form-error {
   padding: 0.75rem;
   color: var(--warning);
-  background: #f8e9d8;
+  background: var(--warning-paper, #f8e9d8);
 }
 .proposal-ready {
   margin-top: 1rem;

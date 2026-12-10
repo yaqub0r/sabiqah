@@ -102,6 +102,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   const [sectionQuery, setSectionQuery] = useState("");
   const [pageInput, setPageInput] = useState("");
   const [pageError, setPageError] = useState("");
+  const [theme, setTheme] = useState<"paper" | "low-glare" | "dark">("paper");
   const [mode, setMode] = useState<"bilingual" | "reading">("bilingual");
   const [language, setLanguage] = useState<"en" | "ar">("en");
   const [englishSize, setEnglishSize] = useState(18);
@@ -186,6 +187,8 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
       const stored = JSON.parse(
         localStorage.getItem("sabiqah-reader-text-v1") ?? "{}",
       );
+      if (stored.theme === "low-glare" || stored.theme === "dark")
+        setTheme(stored.theme);
       if (stored.mode === "reading") setMode("reading");
       if (stored.language === "ar") setLanguage("ar");
       if (
@@ -218,6 +221,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
       localStorage.setItem(
         "sabiqah-reader-text-v1",
         JSON.stringify({
+          theme,
           mode,
           language,
           english: englishSize,
@@ -227,7 +231,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
     } catch {
       /* Optional preference storage. */
     }
-  }, [mode, language, englishSize, arabicSize, preferencesLoaded]);
+  }, [theme, mode, language, englishSize, arabicSize, preferencesLoaded]);
 
   useEffect(() => {
     let alive = true;
@@ -463,7 +467,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
 
   if (!index || !location)
     return (
-      <>
+      <div data-reader-theme={theme}>
         {error ? (
           <p className="issue-banner" role="alert">
             {error}
@@ -471,7 +475,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
         ) : (
           <p role="status">Opening the table of contents…</p>
         )}
-      </>
+      </div>
     );
   const pages = readingPages(index);
   const volumes = [...new Set(pages.map((page) => page.volume))];
@@ -745,6 +749,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   return (
     <div
       className="reader-experience"
+      data-reader-theme={theme}
       style={
         {
           "--reader-english": `${englishSize / 16}rem`,
@@ -1090,6 +1095,28 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
           >
             {settingsTab === "Text" && (
               <>
+                <fieldset className="reader-theme-options">
+                  <legend>Theme</legend>
+                  <div>
+                    {(
+                      [
+                        ["paper", "Paper"],
+                        ["low-glare", "Low glare"],
+                        ["dark", "Dark"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name="reader-theme"
+                          checked={theme === value}
+                          onChange={() => setTheme(value)}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 <div className="reader-text-preview">
                   <p>Read at a comfortable pace.</p>
                   <p lang="ar" dir="rtl">

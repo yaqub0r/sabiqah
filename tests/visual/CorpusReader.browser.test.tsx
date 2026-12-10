@@ -372,6 +372,58 @@ afterEach(() => {
 });
 
 describe("CorpusReader presentation quality", () => {
+  it("applies and saves the reader theme with one filled radio indicator", async () => {
+    root.render(<CorpusReader />);
+    const settings = page.getByRole("button", { name: "Reading settings" });
+    await settings.click();
+    const dialog = page.getByRole("dialog", { name: "Reading settings" });
+    const themes = [
+      ["Paper", "rgb(247, 243, 234)", "rgb(247, 243, 234)"],
+      ["Low glare", "rgb(32, 39, 35)", "rgb(41, 50, 44)"],
+      ["Dark", "rgb(18, 18, 18)", "rgb(30, 30, 30)"],
+    ] as const;
+    await expect
+      .element(dialog.getByRole("radio", { name: "Paper" }))
+      .toBeChecked();
+    for (const [name, color, drawerColor] of themes) {
+      const choice = dialog.getByRole("radio", { name, exact: true });
+      await choice.click();
+      await expect.element(choice).toBeChecked();
+      const radios = dialog
+        .element()
+        .querySelectorAll<HTMLInputElement>('[name="reader-theme"]');
+      for (const radio of radios) {
+        const fill = getComputedStyle(radio).backgroundImage;
+        expect(fill.startsWith("radial-gradient")).toBe(radio.checked);
+        expectWithinViewport(radio);
+      }
+      expect(getComputedStyle(dialog.element()).backgroundColor).toBe(
+        drawerColor,
+      );
+      expect(getComputedStyle(document.documentElement).backgroundColor).toBe(
+        color,
+      );
+      await settleReaderLayout();
+      await page.screenshot({
+        path: `../../.runtime/visual-qa/reader-theme-${name.toLowerCase().replace(" ", "-")}-${innerWidth}.png`,
+      });
+    }
+    await dialog.getByRole("button", { name: "Close" }).click();
+    expect(getComputedStyle(document.documentElement).backgroundColor).toBe(
+      "rgb(18, 18, 18)",
+    );
+    root.unmount();
+    expect(getComputedStyle(document.documentElement).backgroundColor).toBe(
+      "rgb(247, 243, 234)",
+    );
+    root = createRoot(document.getElementById("visual-root")!);
+    root.render(<CorpusReader />);
+    await settings.click();
+    await expect
+      .element(dialog.getByRole("radio", { name: "Dark", exact: true }))
+      .toBeChecked();
+  });
+
   it("opens independent book search and highlights exact English and Arabic phrase matches", async () => {
     root.render(<CorpusReader />);
     const search = page.getByRole("button", { name: "Search this book" });
