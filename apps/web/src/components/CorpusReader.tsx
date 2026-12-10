@@ -1,3 +1,4 @@
+import { BiographyPhraseSearch } from "./BiographyPhraseSearch";
 import {
   ReadingRecord,
   EnglishReadingText,
@@ -83,9 +84,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   const [retry, setRetry] = useState(0);
   const [navOpen, setNavOpen] = useState(true);
   const [mobile, setMobile] = useState(false);
-  const [navTab, setNavTab] = useState<
-    "Chapters" | "Sections" | "Page" | "Search"
-  >("Sections");
+  const [navTab, setNavTab] = useState<"Chapters" | "Sections" | "Page">(
+    "Sections",
+  );
   const [settings, setSettings] = useState(false);
   const [settingsTab, setSettingsTab] = useState<
     "Text" | "Reading" | "Entries"
@@ -95,6 +96,7 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   const [entryTab, setEntryTab] = useState<
     "Text" | "Notes" | "Source" | "Review"
   >("Text");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [chapterQuery, setChapterQuery] = useState("");
   const [sectionQuery, setSectionQuery] = useState("");
@@ -548,11 +550,16 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
     setNavOpen(false);
     navTrigger.current?.focus({ preventScroll: true });
   };
+  function openSearchResult(id: string, volume: number, page: number | null) {
+    setSearchOpen(false);
+    navigate({ ...location!, volume, page, review: "all", unread: false }, id);
+  }
+
   const navigation = (
     <>
       <ReaderTabs
         label="Find your place"
-        values={["Chapters", "Sections", "Page", "Search"] as const}
+        values={["Chapters", "Sections", "Page"] as const}
         selected={navTab}
         onChange={setNavTab}
         prefix="reader-nav"
@@ -731,53 +738,6 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
             </div>
           </>
         )}
-        {navTab === "Search" && (
-          <>
-            <h3>Search the full edition</h3>
-            <label>
-              Name or entry number
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search all available volumes"
-              />
-            </label>
-            <p className="reader-help" role="status">
-              {query.trim() &&
-                (searchResults.length === 50
-                  ? "First 50 matches"
-                  : `${searchResults.length} ${searchResults.length === 1 ? "match" : "matches"}`)}
-            </p>
-            {query.trim() && (
-              <ol className="reader-nav-list">
-                {searchResults.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          {
-                            ...location,
-                            volume: item.volume,
-                            page: item.printedPageStart,
-                          },
-                          item.id,
-                        )
-                      }
-                    >
-                      <span>{item.titleEn}</span>
-                      <small>
-                        {volumeTitle(index, item.volume)} ·{" "}
-                        {pageLabel(item.printedPageStart)}
-                      </small>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </>
-        )}
       </div>
     </>
   );
@@ -811,20 +771,35 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
           <span>{title}</span>
           <span aria-hidden="true">{navOpen ? "‹" : "›"}</span>
         </button>
-        <div className="reader-modes" role="group" aria-label="Reading layout">
+        <div className="reader-layout-actions">
+          <div
+            className="reader-modes"
+            role="group"
+            aria-label="Reading layout"
+          >
+            <button
+              type="button"
+              aria-pressed={mode === "bilingual"}
+              onClick={() => setMode("bilingual")}
+            >
+              Bilingual
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "reading"}
+              onClick={() => setMode("reading")}
+            >
+              Reading
+            </button>
+          </div>
           <button
             type="button"
-            aria-pressed={mode === "bilingual"}
-            onClick={() => setMode("bilingual")}
+            className="reader-book-search"
+            aria-label="Search this book"
+            aria-haspopup="dialog"
+            onClick={() => setSearchOpen(true)}
           >
-            Bilingual
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "reading"}
-            onClick={() => setMode("reading")}
-          >
-            Reading
+            Search
           </button>
         </div>
         <button
@@ -1029,6 +1004,70 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
       {mobile && navOpen && (
         <ReaderDialog title="Contents" onClose={closeNavigation} drawer="left">
           <div id="reader-contents">{navigation}</div>
+        </ReaderDialog>
+      )}
+      {searchOpen && (
+        <ReaderDialog
+          title="Search this book"
+          onClose={() => setSearchOpen(false)}
+          drawer="right"
+        >
+          <form onSubmit={(event) => event.preventDefault()}>
+            <label>
+              Phrase, name, or entry number
+              <input
+                type="search"
+                dir="auto"
+                value={query}
+                maxLength={160}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <BiographyPhraseSearch
+              key={query}
+              query={query}
+              corpusId={index.corpusId}
+              onOpen={(hit) => {
+                const item = index.items.find((row) => row.id === hit.id);
+                openSearchResult(
+                  hit.id,
+                  item?.volume ?? hit.volume,
+                  item ? item.printedPageStart : hit.page,
+                );
+              }}
+            />
+          </form>
+          {searchResults.length > 0 && (
+            <>
+              <h3>
+                {searchResults.length === 50
+                  ? "First 50 entry matches"
+                  : "Entry matches"}
+              </h3>
+              <ol className="reader-nav-list">
+                {searchResults.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openSearchResult(
+                          item.id,
+                          item.volume,
+                          item.printedPageStart,
+                        )
+                      }
+                    >
+                      <span>{item.titleEn}</span>
+                      <small>
+                        {volumeTitle(index, item.volume)} ·{" "}
+                        {pageLabel(item.printedPageStart)}
+                      </small>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
         </ReaderDialog>
       )}
       {settings && (

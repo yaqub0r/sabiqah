@@ -105,6 +105,34 @@
 .reader-current > span:last-child {
   font-size: 1.5rem;
 }
+.reader-layout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.reader-book-search {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+.reader-search-title {
+  display: block;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.reader-search-excerpt {
+  display: block;
+  margin-top: 0.4rem;
+  overflow-wrap: anywhere;
+  font-weight: normal;
+  text-align: start;
+}
+.reader-search-excerpt mark {
+  background: var(--green-light);
+  color: var(--green);
+  text-decoration: underline;
+}
 .reader-modes {
   display: inline-flex;
   flex-wrap: wrap;
@@ -554,7 +582,7 @@
   .reader-toolbar > .reader-icon {
     order: 1;
   }
-  .reader-toolbar > .reader-modes {
+  .reader-toolbar > .reader-layout-actions {
     order: 2;
   }
   .reader-dialog {

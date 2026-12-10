@@ -1,4 +1,5 @@
 import { readBookPage } from "./bookViews";
+import { searchBiographySections } from "./biographySearch";
 import { reviewerWalkthrough } from "./reviewerWalkthrough";
 import { hmacHex, signPayload, timingSafeEqual, verifyPayload } from "./crypto";
 import {
@@ -127,6 +128,20 @@ export default {
           env.REVIEW_CORPUS,
           corpusObjectKey(corpus, "index"),
           corpus,
+        );
+      }
+      if (
+        url.pathname === "/api/corpus/al-isabah/phrase-search" &&
+        request.method === "GET"
+      ) {
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
+        return searchBiographySections(
+          env.REVIEW_CORPUS,
+          corpus,
+          url.searchParams.get("q") ?? "",
         );
       }
       if (

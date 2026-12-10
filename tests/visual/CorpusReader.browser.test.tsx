@@ -330,7 +330,16 @@ beforeEach(() => {
           },
         });
       }
-      if (path === `/api/corpus/al-isabah/sections/${sectionId}`) {
+      if (path.startsWith("/api/corpus/al-isabah/phrase-search?")) {
+        return response({
+          corpusId,
+          edition: "fixture",
+          sections: [sectionId],
+        });
+      }
+      if (
+        path.split("?")[0] === `/api/corpus/al-isabah/sections/${sectionId}`
+      ) {
         return (sectionLoadGate ?? Promise.resolve()).then(() =>
           response({
             schemaVersion: "2.0.0",
@@ -363,14 +372,12 @@ afterEach(() => {
 });
 
 describe("CorpusReader presentation quality", () => {
-  it("exposes full-edition search alongside Sections and links to the exact entry", async () => {
+  it("opens independent book search and highlights exact English and Arabic phrase matches", async () => {
     root.render(<CorpusReader />);
-    const contents = page.getByRole("button", { name: "Contents: Volume 8" });
-    await expect.element(contents).toBeVisible();
-    if (contents.element().getAttribute("aria-expanded") === "false") {
-      await contents.click();
-    }
-    const search = page.getByRole("tab", { name: "Search", exact: true });
+    const search = page.getByRole("button", { name: "Search this book" });
+    const modes = page.getByRole("group", { name: "Reading layout" });
+    await expect.element(modes).toBeVisible();
+    expect(modes.element().contains(search.element())).toBe(false);
     await expect.element(search).toBeVisible();
     await settleReaderLayout();
     expectWithinViewport(search.element());
@@ -378,10 +385,19 @@ describe("CorpusReader presentation quality", () => {
       innerHeight,
     );
     await search.click();
-    await page
-      .getByRole("searchbox", { name: "Name or entry number" })
-      .fill("11439");
-    await page.getByRole("button", { name: /^Tufya/ }).click();
+    const field = page.getByRole("searchbox", {
+      name: "Phrase, name, or entry number",
+    });
+    for (const phrase of ["deliberately longer body", "تمهيدي للقراءة"]) {
+      await field.fill(phrase);
+      await page.getByRole("button", { name: "Search text" }).click();
+      await expect
+        .element(page.getByRole("dialog").getByText(phrase, { exact: true }))
+        .toBeVisible();
+      expect(document.querySelector("dialog mark")?.textContent).toBe(phrase);
+      expectWithinViewport(document.querySelector("dialog mark")!);
+    }
+    await page.getByRole("button", { name: /تمهيدي للقراءة/ }).click();
     await expect
       .poll(() => window.location.hash)
       .toBe("#" + structuredRecord.id);

@@ -9,7 +9,14 @@ import {
   sha256,
 } from "../../packages/release-model/src/bookView.ts";
 import { prepareBukhari } from "./bukhari.mjs";
-import { current, select, stage, validatePackage } from "./store.mjs";
+import {
+  backfillPhraseSearch,
+  current,
+  select,
+  stage,
+  validatePackage,
+} from "./store.mjs";
+import { loadBookEdition } from "../../workers/platform/src/bookEdition.ts";
 
 import { developmentBucket } from "./development.mjs";
 
@@ -97,7 +104,11 @@ if (action === "validate" && book && !bookSource) {
       result = (await current(bucket, book)).selection;
     else if (action === "select" && argument)
       result = await select(bucket, book, edition, argument);
-    else if (action === "import" && edition) {
+    else if (action === "index-search" && book === "al-isabah" && edition) {
+      const view = await loadBookEdition(bucket, book, edition);
+      if (!view) throw Error("Edition must be admitted before indexing");
+      result = await backfillPhraseSearch(bucket, view.manifest, view.prefix);
+    } else if (action === "import" && edition) {
       identifier.parse(edition);
       let candidate;
       if (argument) {
@@ -138,7 +149,7 @@ if (action === "validate" && book && !bookSource) {
       result = await stage(bucket, candidate);
     } else
       throw Error(
-        "Use validate DIRECTORY, status BOOK, import BOOK EDITION [DIRECTORY], or select BOOK EDITION EXPECTED-REVISION",
+        "Use validate DIRECTORY, status BOOK, import BOOK EDITION [DIRECTORY], select BOOK EDITION EXPECTED-REVISION, or index-search al-isabah EDITION",
       );
     console.log(JSON.stringify(result, null, 2));
   } finally {

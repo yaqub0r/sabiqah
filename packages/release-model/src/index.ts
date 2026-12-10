@@ -163,3 +163,5 @@ export function parseBookRelease(value: unknown): BookRelease {
 export function parseReviewProposal(value: unknown): ReviewProposal {
   return reviewProposalSchema.parse(value);
 }
+
+export { phraseExcerpt, searchTerms } from "./biographySearch";

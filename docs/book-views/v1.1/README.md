@@ -31,3 +31,18 @@ The importer independently verifies each viewed resource against the native corp
 Ordinary URLs resolve the selected edition. The browser pins subsequent reads, reports, reviews and progress to that edition, even when the active pointer later moves. Use the item’s **Cite this edition** link to retain its original record ID. The About page derives source and English reuse terms from the selected edition’s cohorts.
 
 For a local browser proof, stage both views and a Bukhari control, start the standard Wrangler development server and set `BOOK_VIEW_BASE` to its loopback URL. Run `node tools/book-view/verify-biography-rollback.mjs CURRENT_PUBLIC_CORPUS PREVIOUS_PUBLIC_CORPUS`. The probe checks active and retained pages, item hashes, per-item rights, the unchanged Bukhari pointer and viewer shell, then returns to the current biography edition. In a disposable local D1 database, a synthetic active member with GitHub ID `local-biography-proof` and matching local-only `BIOGRAPHY_PROOF_SECRET` can additionally exercise approval and progress isolation. Receipts and screenshots stay in the ignored visual QA directory.
+
+## Viewer phrase search
+
+The importer builds an immutable `phrase-search-v1.json` alongside each admitted
+biography edition. It contains compact token filters bound to the ordered public
+section checksums. The reader checks candidate sections for exact consecutive
+words and highlights the phrase in the original text. Search ignores case and
+Arabic diacritics. The viewer index is derived separately from the upstream
+distribution and published section files.
+
+For a previously admitted edition, use `pnpm book-view index-search al-isabah
+EDITION` locally or add `--development` before `index-search` to use the
+existing development publisher profile. The command verifies the edition and
+each public section before writing and reading back the derived index. Repeating
+the command with the same edition and index format preserves the existing object.
