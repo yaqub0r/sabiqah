@@ -110,6 +110,8 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   const anchorFrame = useRef<number | null>(null);
   const navTrigger = useRef<HTMLButtonElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
+  const sectionHeading = useRef<HTMLHeadingElement>(null);
+  const showSectionStart = useRef(false);
   const [toolbarHeight, setToolbarHeight] = useState(80);
   useEffect(() => {
     if (!index || !toolbar.current || typeof ResizeObserver === "undefined")
@@ -364,9 +366,27 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   useEffect(() => {
     scrollToRequestedAnchor();
   }, [records, scrollToRequestedAnchor]);
+  useEffect(() => {
+    if (!showSectionStart.current) return;
+    // Wait for the mobile Contents dialog to unlock scrolling and restore focus.
+    const frame = requestAnimationFrame(() => {
+      showSectionStart.current = false;
+      sectionHeading.current?.focus({ preventScroll: true });
+      sectionHeading.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location]);
 
   function navigate(next: ReaderLocation, anchor = "", push = true) {
     if (!index) return;
+    showSectionStart.current =
+      !anchor &&
+      (next.volume !== location?.volume ||
+        next.page !== location?.page ||
+        next.size !== location?.size);
     handledAnchor.current = "";
     window.history[push ? "pushState" : "replaceState"](
       null,
@@ -379,12 +399,6 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
   function goPage(page: number | null, volume = location!.volume) {
     navigate({ ...location!, page, volume });
     setPageError("");
-    document.getElementById("reader-position")?.scrollIntoView({
-      block: "start",
-      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
   }
   function openEntry(id: string) {
     setEntryId(id);
@@ -866,7 +880,9 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
           className={`reading-page reader-${mode} reader-language-${language}`}
         >
           <header className="reading-section-header">
-            <h2>{pageLabel(location.page, end)}</h2>
+            <h2 ref={sectionHeading} tabIndex={-1}>
+              {pageLabel(location.page, end)}
+            </h2>
             <div className="reader-section-actions">
               <button
                 type="button"
