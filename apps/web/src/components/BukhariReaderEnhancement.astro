@@ -1,0 +1,14 @@
+---
+import "../styles/reader.css";
+import "../styles/bukhari-reader.css";
+---
+<script>
+  import { enhanceBukhariReader, revealRequestedRecord } from "../lib/bukhari-reader";
+  const reader = document.querySelector<HTMLElement>(".bukhari-reader");
+  if (reader?.querySelector(".bukhari-records")) {
+    enhanceBukhariReader(reader);
+    window.addEventListener("pageshow", revealRequestedRecord);
+    window.addEventListener("hashchange", revealRequestedRecord);
+    if (document.readyState === "complete") void revealRequestedRecord();
+  }
+</script>
