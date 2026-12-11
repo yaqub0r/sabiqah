@@ -1,0 +1,58 @@
+.bukhari-toolbar-contents {
+  display: contents;
+}
+.bukhari-enhanced h1 {
+  max-width: 32ch;
+  margin-bottom: var(--space-4);
+  font-size: var(--type-book-title);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.bukhari-enhanced .reader-toolbar {
+  justify-content: space-between;
+}
+.bukhari-enhanced .bukhari-record {
+  scroll-margin-top: calc(var(--bukhari-toolbar-height, 5rem) + 1rem);
+}
+.bukhari-enhanced .bukhari-english > p:last-child {
+  font-size: var(--bukhari-english, 1.125rem);
+}
+.bukhari-enhanced .bukhari-arabic > p:last-child {
+  font-size: var(--bukhari-arabic, 1.625rem);
+}
+.bukhari-enhanced[data-reading-mode="reading"] .bukhari-bilingual {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.bukhari-enhanced[data-reading-mode="reading"][data-reading-language="en"]
+  .bukhari-arabic,
+.bukhari-enhanced[data-reading-mode="reading"][data-reading-language="ar"]
+  .bukhari-english {
+  display: none;
+}
+.bukhari-enhanced .bukhari-evidence {
+  background: var(--raised-paper, #fffaf1);
+}
+.bukhari-enhanced .reader-dialog nav {
+  margin-top: var(--space-4);
+}
+.bukhari-enhanced [data-panel="contents"] nav {
+  display: grid;
+  gap: 0;
+}
+.bukhari-enhanced .reader-dialog nav a {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.bukhari-enhanced .reader-dialog select {
+  display: block;
+  font: inherit;
+}
+
+.bukhari-enhanced .reader-dialog nav a[hidden] {
+  display: none;
+}

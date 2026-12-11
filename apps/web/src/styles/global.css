@@ -257,15 +257,21 @@ article.book-card {
   display: flex;
   flex-direction: column;
 }
-.book-card .book-navigation {
-  margin: auto 0 0;
-  padding-top: var(--space-6);
+.book-card-actions {
+  container-type: inline-size;
+  margin-block-start: auto;
+  padding-block-start: var(--space-6);
 }
-@media (min-width: 701px) and (max-width: 67rem) {
-  .book-card .book-navigation {
+.book-card-actions .book-navigation {
+  margin: 0;
+}
+@container (max-width: 27rem) {
+  .book-card-actions .book-navigation {
     flex-direction: column;
-    align-items: flex-start;
+    justify-content: center;
+    align-items: center;
     gap: var(--space-2);
+    text-align: center;
   }
 }
 .book-edition-note {

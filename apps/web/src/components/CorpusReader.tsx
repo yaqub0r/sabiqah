@@ -1,3 +1,7 @@
+import {
+  readReaderPreferences,
+  saveReaderPreferences,
+} from "../lib/reader-preferences";
 import { BiographyPhraseSearch } from "./BiographyPhraseSearch";
 import {
   ReadingRecord,
@@ -200,29 +204,12 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
     resize();
     if (media?.matches) setNavOpen(false);
     media?.addEventListener("change", resize);
-    try {
-      const stored = JSON.parse(
-        localStorage.getItem("sabiqah-reader-text-v1") ?? "{}",
-      );
-      if (stored.theme === "low-glare" || stored.theme === "dark")
-        setTheme(stored.theme);
-      if (stored.mode === "reading") setMode("reading");
-      if (stored.language === "ar") setLanguage("ar");
-      if (
-        Number.isInteger(stored.english) &&
-        stored.english >= 16 &&
-        stored.english <= 32
-      )
-        setEnglishSize(stored.english);
-      if (
-        Number.isInteger(stored.arabic) &&
-        stored.arabic >= 22 &&
-        stored.arabic <= 40
-      )
-        setArabicSize(stored.arabic);
-    } catch {
-      /* Reading remains available when storage is blocked. */
-    }
+    const stored = readReaderPreferences();
+    setTheme(stored.theme);
+    setMode(stored.mode);
+    setLanguage(stored.language);
+    setEnglishSize(stored.english);
+    setArabicSize(stored.arabic);
     setPreferencesLoaded(true);
     return () => {
       alive = false;
@@ -234,20 +221,13 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
 
   useEffect(() => {
     if (!preferencesLoaded) return;
-    try {
-      localStorage.setItem(
-        "sabiqah-reader-text-v1",
-        JSON.stringify({
-          theme,
-          mode,
-          language,
-          english: englishSize,
-          arabic: arabicSize,
-        }),
-      );
-    } catch {
-      /* Optional preference storage. */
-    }
+    saveReaderPreferences({
+      theme,
+      mode,
+      language,
+      english: englishSize,
+      arabic: arabicSize,
+    });
   }, [theme, mode, language, englishSize, arabicSize, preferencesLoaded]);
 
   useEffect(() => {

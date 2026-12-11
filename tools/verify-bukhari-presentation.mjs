@@ -81,7 +81,10 @@ try {
     [1024, 768],
     [1440, 900],
   ]) {
-    const page = await browser.newPage({ viewport: { width, height } });
+    const page = await browser.newPage({
+      viewport: { width, height },
+      reducedMotion: "reduce",
+    });
     activePage = page;
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -157,6 +160,28 @@ try {
       assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
       if (label === "home" || label === "books") {
         const catalog = page.locator(".book-grid");
+        assert.equal(
+          await catalog
+            .getByRole("heading", {
+              name: "Al-Isabah fi Tamyiz al-Sahabah",
+              exact: true,
+            })
+            .count(),
+          1,
+        );
+        for (const navigation of await catalog
+          .locator(".book-navigation")
+          .all()) {
+          const [read, about] = await navigation.getByRole("link").all();
+          const a = await read.boundingBox();
+          const b = await about.boundingBox();
+          if (b.y >= a.y + a.height) {
+            assert.ok(
+              Math.abs(a.x + a.width / 2 - b.x - b.width / 2) <= 1,
+              "Stacked actions share a centerline",
+            );
+          }
+        }
         const actionLayout = await catalog.evaluate((grid) => {
           const cards = [...grid.querySelectorAll(".book-card")];
           const description = cards[0].querySelector("p:last-of-type");
@@ -515,7 +540,54 @@ try {
           notes: record.uncertainties.map((note) => note.summary),
         })),
       );
-      await page.locator(".bukhari-sections summary").click();
+      if (index === 0) {
+        await page
+          .getByRole("button", { name: "Chapter info", exact: true })
+          .click();
+        assert.equal(
+          await page
+            .getByRole("dialog", { name: "Chapter info" })
+            .locator(".book-edition-note")
+            .isVisible(),
+          true,
+        );
+        await page.getByRole("button", { name: "Close chapter info" }).click();
+        await page
+          .getByRole("button", { name: "Reading", exact: true })
+          .click();
+        assert.equal(
+          await page.locator(".bukhari-arabic").first().isVisible(),
+          false,
+        );
+        await page
+          .getByRole("button", { name: "Reading settings", exact: true })
+          .click();
+        await page.getByRole("radio", { name: "Dark", exact: true }).check();
+        await page
+          .getByRole("combobox", { name: "Reading language" })
+          .selectOption("ar");
+        await page.getByRole("button", { name: "Done", exact: true }).click();
+        assert.equal(
+          await page.locator(".bukhari-english").first().isVisible(),
+          false,
+        );
+        await page.reload();
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector(".bukhari-reader")
+              ?.getAttribute("data-reader-theme") === "dark",
+        );
+        await page
+          .getByRole("button", { name: "Reading settings", exact: true })
+          .click();
+        await page.getByRole("radio", { name: "Paper", exact: true }).check();
+        await page.getByRole("button", { name: "Done", exact: true }).click();
+        await page
+          .getByRole("button", { name: "Bilingual", exact: true })
+          .click();
+      }
+      await page.getByRole("button", { name: "Contents", exact: true }).click();
       const sectionNav = page.getByRole("navigation", {
         name: "Reading sections",
         exact: true,
@@ -546,7 +618,7 @@ try {
         [...adjacent, "#top"],
       );
       await geometry(`${section}-navigation`, capture);
-      await page.locator(".bukhari-sections summary").click();
+      await page.getByRole("button", { name: "Close contents" }).click();
       const reports = records.filter(
         (record) => record.printedHadithNumber !== null,
       );
@@ -565,10 +637,17 @@ try {
           repeated: matches.length > 1,
         };
       });
-      const jump = page.locator(".bukhari-jump");
-      assert.equal(await jump.count(), Number(reports.length > 0));
+      const go = page.getByRole("button", {
+        name: "Go to hadith",
+        exact: true,
+      });
+      const jump = page.getByRole("dialog", {
+        name: "Go to hadith",
+        exact: true,
+      });
+      assert.equal(await go.count(), Number(reports.length > 0));
       if (reports.length > 0) {
-        await jump.locator("summary").click();
+        await go.click();
         assert.deepEqual(
           await jump.getByRole("link").evaluateAll((links) =>
             links.map((link) => ({
@@ -587,6 +666,7 @@ try {
           assert.equal(await link.count(), 1);
           await link.click();
           assert.equal(new URL(page.url()).hash, href);
+          await go.click();
         }
         const firstReport = reports[0];
         await jump.getByRole("link").first().click();

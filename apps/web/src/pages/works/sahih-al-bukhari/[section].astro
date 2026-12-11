@@ -1,4 +1,5 @@
 ---
+import BukhariReaderEnhancement from "../../../components/BukhariReaderEnhancement.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import BukhariRecord from "../../../components/BukhariRecord.astro";
 import BukhariEditionNote from "../../../components/BukhariEditionNote.astro";
@@ -49,22 +50,4 @@ const reportLinks = reports.map(({ number, sourceUnitId }) => {
   </section>
 </BaseLayout>
 
-<script>
-  // A reload closes the jump disclosure. Native scroll restoration can then
-  // restore its old pixel offset instead of the requested source-unit anchor.
-  // Reconcile that explicit anchor after restoration and Arabic font layout.
-  async function revealRequestedRecord() {
-    const hash = window.location.hash;
-    if (!/^#bukhari-l\d{6}$/.test(hash)) return;
-    await document.fonts.ready;
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (window.location.hash !== hash) return;
-        document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
-      });
-    });
-  }
-  window.addEventListener("pageshow", revealRequestedRecord);
-  window.addEventListener("hashchange", revealRequestedRecord);
-  if (document.readyState === "complete") void revealRequestedRecord();
-</script>
+<BukhariReaderEnhancement />
