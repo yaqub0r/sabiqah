@@ -142,8 +142,10 @@ async function recordAt(edition, permanent) {
   if (edition === old)
     assert.equal(await entry.locator(".bukhari-source-graph").count(), 1);
   if (edition === latest) {
-    const jump = page.locator(".bukhari-jump");
-    await jump.locator("summary").click();
+    const jump = page.getByRole("dialog", { name: "Go to hadith" });
+    await page
+      .getByRole("button", { name: "Go to hadith", exact: true })
+      .click();
     for (const [i, r] of repeated.entries())
       assert.equal(
         await jump
@@ -151,7 +153,7 @@ async function recordAt(edition, permanent) {
           .getAttribute("href"),
         "#" + r.sourceUnitId,
       );
-    await jump.locator("summary").click();
+    await jump.getByRole("button", { name: "Close report list" }).click();
   }
   return cite;
 }
