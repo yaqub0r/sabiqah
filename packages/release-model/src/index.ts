@@ -165,3 +165,4 @@ export function parseReviewProposal(value: unknown): ReviewProposal {
 }
 
 export { phraseExcerpt, searchTerms } from "./biographySearch";
+export { applyReadingLocations, pagesByVolume } from "./readingLocations";

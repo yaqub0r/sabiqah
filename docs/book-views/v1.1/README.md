@@ -46,3 +46,18 @@ EDITION` locally or add `--development` before `index-search` to use the
 existing development publisher profile. The command verifies the edition and
 each public section before writing and reading back the derived index. Repeating
 the command with the same edition and index format preserves the existing object.
+
+## Correcting navigation for retained editions
+
+Reader page groups use the entry’s volume and the earliest printed page within
+that volume. Source references in other volumes remain visible on the entry.
+The importer derives `reading-locations-v1.json` from verified public sections
+and binds it to the edition index checksum. The reader uses this map to correct
+page groups while continuing to fetch each entry from its original verified
+section. The pinned index, section files, and citation IDs retain their original
+bytes and identities.
+
+For an edition admitted before this correction, run `pnpm book-view index-pages
+al-isabah EDITION` locally or add `--development` before `index-pages` with the
+existing development publisher profile. The command checks every section and
+reports every entry with references outside its assigned volume.

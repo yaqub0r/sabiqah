@@ -1,6 +1,16 @@
 """One-page presentation references; never copies or splits scholarly text."""
 
 
+def printed_page_bounds(item):
+    pages = [
+        page["printedPage"]
+        for segment in item.get("segments", [])
+        for page in segment.get("pages", [])
+        if page.get("volume") == item["volume"] and page.get("printedPage") is not None
+    ]
+    return (min(pages), max(pages)) if pages else (None, None)
+
+
 def reading_pages(items):
     pages = {}
     for item in sorted(items, key=lambda row: (row["volume"], row["sequence"], row["id"])):

@@ -157,6 +157,7 @@ let root: Root;
 let chapterTitle: string | undefined;
 let sectionLoadGate: Promise<void> | undefined;
 let secondPageGroup: boolean;
+let crossVolumeEntry: boolean;
 
 function response(body: unknown, ok = true) {
   return Promise.resolve({ ok, json: async () => body });
@@ -200,6 +201,7 @@ function expectWithinViewport(element: Element) {
 beforeEach(() => {
   sectionLoadGate = undefined;
   secondPageGroup = false;
+  crossVolumeEntry = false;
   chapterTitle = undefined;
   localStorage.clear();
   document.body.innerHTML = '<main class="shell" id="visual-root"></main>';
@@ -281,6 +283,20 @@ beforeEach(() => {
           volumes,
         });
       }
+      if (path === "/api/corpus/al-isabah/reading-locations")
+        return crossVolumeEntry
+          ? response({
+              corpusId,
+              locations: [
+                {
+                  id: structuredRecord.id,
+                  volume: 8,
+                  printedPageStart: 619,
+                  printedPageEnd: 619,
+                },
+              ],
+            })
+          : Promise.resolve(new Response(null, { status: 404 }));
       if (path === "/api/corpus/al-isabah/index") {
         return response({
           schemaVersion: "2.0.0",
@@ -356,7 +372,21 @@ beforeEach(() => {
             printedPageEnd: 1,
             previousSectionId: null,
             nextSectionId: null,
-            items: [contextualRecord, structuredRecord],
+            items: [
+              contextualRecord,
+              crossVolumeEntry
+                ? {
+                    ...structuredRecord,
+                    segments: structuredRecord.segments.map((segment) => ({
+                      ...segment,
+                      pages: [
+                        { ...segment.pages[0]!, volume: 8, printedPage: 619 },
+                        { ...segment.pages[0]!, volume: 9, printedPage: 3 },
+                      ],
+                    })),
+                  }
+                : structuredRecord,
+            ],
           }),
         );
       }
@@ -375,6 +405,27 @@ afterEach(() => {
 });
 
 describe("CorpusReader presentation quality", () => {
+  it("opens retained entries at their corrected volume and labels both source pages", async () => {
+    crossVolumeEntry = true;
+    document.body.dataset.biographyEdition = "link-role-fixture";
+    window.history.replaceState(
+      null,
+      "",
+      `?volume=8&page=1#${structuredRecord.id}`,
+    );
+    root.render(<CorpusReader />);
+    await expect
+      .element(page.getByRole("heading", { name: "Page 619", exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.getByText("Vol. 8, p. 619 · Vol. 9, p. 3", { exact: true }))
+      .toBeVisible();
+    await settleReaderLayout();
+    await page.screenshot({
+      path: `../../.runtime/visual-qa/reader-cross-volume-${innerWidth}.png`,
+    });
+  });
+
   it("visually distinguishes reader panel actions from navigation links", async () => {
     document.body.dataset.biographyEdition = "link-role-fixture";
     root.render(<CorpusReader />);

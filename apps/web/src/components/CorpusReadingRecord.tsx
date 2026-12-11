@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { type ReviewCorpusItem } from "@sabiqah/release-model";
+import { pagesByVolume, type ReviewCorpusItem } from "@sabiqah/release-model";
 import { biographyEdition, biographyRoot } from "../lib/biography-edition";
 import { HonorificText } from "./HonorificText";
 import {
@@ -277,19 +277,21 @@ export function ReadingRecord({
   onOpen?: () => void;
   reviewed?: boolean;
 }) {
-  const pages = [
-    ...new Set(
-      item.segments.flatMap((segment) =>
-        segment.pages
-          .map((page) => page.printedPage)
-          .filter((page): page is number => page !== null),
-      ),
-    ),
-  ];
-  const pageLabel =
-    pages.length === 1
-      ? `p. ${pages[0]}`
-      : `pp. ${pages.every((page, i) => i === 0 || page === pages[i - 1]! + 1) ? `${pages[0]}–${pages.at(-1)}` : pages.join(", ")}`;
+  const sourcePages = pagesByVolume(item);
+  const pageLabel = [...sourcePages]
+    .map(([volume, pageSet]) => {
+      const pages = [...pageSet];
+      const range = pages.every(
+        (page, i) => i === 0 || page === pages[i - 1]! + 1,
+      )
+        ? `${pages[0]}–${pages.at(-1)}`
+        : pages.join(", ");
+      const label = pages.length === 1 ? `p. ${pages[0]}` : `pp. ${range}`;
+      return sourcePages.size > 1 || volume !== item.volume
+        ? `Vol. ${volume}, ${label}`
+        : label;
+    })
+    .join(" · ");
   const englishLength = item.segments.reduce(
     (total, segment) => total + segment.english.trim().length,
     0,
@@ -352,7 +354,7 @@ export function ReadingRecord({
                 ? `Entry ${item.printedEntryNumber}`
                 : "Translated passage"}
             </button>
-            {pages.length > 0 && <span>{pageLabel}</span>}
+            {pageLabel && <span>{pageLabel}</span>}
             <span className="reader-record-status">
               {reviewed
                 ? "Human reviewed"

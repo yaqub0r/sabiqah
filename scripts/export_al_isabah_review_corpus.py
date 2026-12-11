@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from reading_pages import printed_page_bounds
+
 
 SOURCE_REF = "a3b76bfc72cc9d5d8f6d7d26f249f2f32b0ef178"
 SOURCE_COMMIT = "a3b76bfc72cc9d5d8f6d7d26f249f2f32b0ef178"
@@ -314,16 +316,6 @@ def context_item(
             "sourceArtifactSha256": source["source"]["text_sha256"],
         },
     }
-
-
-def printed_page_bounds(item: dict[str, Any]) -> tuple[int | None, int | None]:
-    pages = [
-        page["printedPage"]
-        for segment in item["segments"]
-        for page in segment["pages"]
-        if page["printedPage"] is not None
-    ]
-    return (min(pages), max(pages)) if pages else (None, None)
 
 
 def list_item(item: dict[str, Any], section_id: str) -> dict[str, Any]:

@@ -1,3 +1,4 @@
+import { readingLocationsFile } from "../../../packages/release-model/src/readingLocations";
 import type { Crypto as WorkerCrypto } from "@cloudflare/workers-types";
 import {
   biographyFormat,
@@ -129,6 +130,35 @@ export async function corpusItem(
   if (!Object.hasOwn(items, id)) return null;
   const bytes = items[id];
   return { text: async () => bytes, json: async () => JSON.parse(bytes) };
+}
+
+export async function corpusReadingLocations(
+  bucket: R2Bucket,
+  context: CorpusContext,
+) {
+  const edition = context.biography;
+  const object =
+    edition && (await bucket.get(context.prefix + "/" + readingLocationsFile));
+  if (!edition || !object)
+    return json(
+      { error: "No derived reading locations for this edition." },
+      { status: 404 },
+    );
+  const overlay = await object.json<{
+    corpusId: string;
+    indexSha256: string;
+    locations: unknown[];
+  }>();
+  if (
+    overlay.corpusId !== context.id ||
+    overlay.indexSha256 !== edition.resources.index ||
+    !Array.isArray(overlay.locations)
+  )
+    throw Error("Reading locations do not match the admitted index");
+  return json(
+    { corpusId: overlay.corpusId, locations: overlay.locations },
+    { headers: { "cache-control": "no-store" } },
+  );
 }
 
 export async function corpusJson(

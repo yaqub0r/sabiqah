@@ -25,6 +25,8 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
+from reading_pages import printed_page_bounds
+
 from al_isabah_governance import HONORIFIC_ENTRIES, HONORIFIC_POLICY_VERSION
 
 
@@ -1173,16 +1175,6 @@ def public_item(
             "sourceExactTextSha256": exact_source_sha,
         },
     }
-
-
-def printed_page_bounds(item: dict[str, Any]) -> tuple[int | None, int | None]:
-    pages = [
-        page["printedPage"]
-        for segment in item["segments"]
-        for page in segment["pages"]
-        if page["printedPage"] is not None
-    ]
-    return (min(pages), max(pages)) if pages else (None, None)
 
 
 def list_item(item: dict[str, Any], section_id: str) -> dict[str, Any]:
