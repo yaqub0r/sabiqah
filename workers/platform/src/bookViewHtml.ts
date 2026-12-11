@@ -110,14 +110,18 @@ function note(manifest: ViewManifest, base: string) {
   </p>`;
 }
 function about(m: ViewManifest, base: string) {
-  return html`<article class="shell book-about">
+  return html`<article
+    class="shell book-about ${m.view === "biography" ? "biography-about" : ""}"
+  >
     <nav class="book-about-breadcrumb" aria-label="Breadcrumb">
       <a href="/works/">All books</a><span aria-hidden="true">/</span
       ><a href="${base}">${m.title}</a><span aria-hidden="true">/</span
       ><span aria-current="page">About</span>
     </nav>
     <header class="book-about-header">
-      <p class="book-about-category">${m.category}</p>
+      <p class="${m.view === "biography" ? "eyebrow" : "book-about-category"}">
+        ${m.category}
+      </p>
       <h1>About ${m.title}</h1>
       <p class="book-about-arabic" lang="ar" dir="rtl">${m.arabicTitle}</p>
       <p class="lede">${m.introduction}</p>

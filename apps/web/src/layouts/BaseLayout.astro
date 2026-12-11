@@ -11,6 +11,8 @@ const {
   title,
   description = "Open, source-grounded bilingual reading and collaborative review.",
 } = Astro.props;
+const pathname = Astro.url.pathname;
+const booksLocation = pathname === "/works/" ? "page" : pathname.startsWith("/works/") ? "location" : undefined;
 ---
 
 <!doctype html>
@@ -29,8 +31,8 @@ const {
         <span><strong>Sabiqah</strong><small>سابقة</small></span>
       </a>
       <nav aria-label="Primary navigation">
-        <a href="/works/">Books</a>
-        <a href="/about/">About</a>
+        <a href="/works/" aria-current={booksLocation}>Books</a>
+        <a href="/about/" aria-current={pathname === "/about/" ? "page" : undefined}>About</a>
       </nav>
     </header>
     <main><slot /></main>

@@ -158,6 +158,7 @@ let chapterTitle: string | undefined;
 let sectionLoadGate: Promise<void> | undefined;
 let secondPageGroup: boolean;
 let crossVolumeEntry: boolean;
+let coverageFixture: boolean;
 
 function response(body: unknown, ok = true) {
   return Promise.resolve({ ok, json: async () => body });
@@ -202,6 +203,7 @@ beforeEach(() => {
   sectionLoadGate = undefined;
   secondPageGroup = false;
   crossVolumeEntry = false;
+  coverageFixture = false;
   chapterTitle = undefined;
   localStorage.clear();
   document.body.innerHTML = '<main class="shell" id="visual-root"></main>';
@@ -280,7 +282,12 @@ beforeEach(() => {
             contextualPassagesPendingPublicSourceAlignment: 14,
             recordsPendingRemediation: 0,
           },
-          volumes,
+          volumes: coverageFixture
+            ? volumes.map((volume) => ({
+                ...volume,
+                passageCount: volume.number === 8 ? 1 : 0,
+              }))
+            : volumes,
         });
       }
       if (path === "/api/corpus/al-isabah/reading-locations")
@@ -327,13 +334,16 @@ beforeEach(() => {
       if (path === "/api/corpus/al-isabah/reviews") {
         return response({
           corpusId,
-          reviewedItems: 1,
+          reviewedItems: coverageFixture ? 2 : 1,
           items: {
             [shortRecord.id]: {
               approvalCount: 1,
               currentUserApproved: true,
               latestApprovalAt: 1,
             },
+            ...(coverageFixture && {
+              [contextualRecord.id]: { approvalCount: 1 },
+            }),
           },
         });
       }
@@ -689,6 +699,7 @@ describe("CorpusReader presentation quality", () => {
   });
 
   it("keeps the separate coverage dashboard legible and actionable", async () => {
+    coverageFixture = true;
     root.render(<CorpusCoverage />);
     const cards = await waitForVolumeShelf();
     const width = document.documentElement.clientWidth;
@@ -729,6 +740,23 @@ describe("CorpusReader presentation quality", () => {
     expect(cards[7]?.getAttribute("aria-label")).toBe(
       "Volume 8: 879 of 879 source entries translated; 1 of 879 translations human reviewed; Complete working translation",
     );
+    const progress = page.getByRole("progressbar", {
+      name: "Volume 8 human review",
+    });
+    await expect
+      .element(progress)
+      .toHaveAttribute(
+        "aria-valuetext",
+        "1 of 879 translations human reviewed",
+      );
+    const zero = page.getByRole("progressbar", {
+      name: "Volume 2 human review",
+    });
+    await expect
+      .element(zero)
+      .toHaveAttribute("aria-valuetext", "0 of 2 translations human reviewed");
+    const read = cards[7]!.querySelector("a.button")!;
+    expect(getComputedStyle(read).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     expect(cards[7]?.textContent).toContain("100% translated");
     expect(cards[7]?.textContent).toContain("1 of 879 translations");
     expect(cards[7]?.textContent).toContain("Review remaining translations");

@@ -17,6 +17,7 @@ const isabahSource = JSON.parse(
 const overviewPages = [
   ["/", "home"],
   ["/works/", "books"],
+  ["/about/", "site-about"],
   ["/works/sahih-al-bukhari/", "overview"],
   ["/works/al-isabah/", "isabah-reader"],
   ["/works/sahih-al-bukhari/about/", "bukhari-about"],
@@ -155,6 +156,79 @@ try {
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
       if (label === "home" || label === "books") {
+        const catalog = page.locator(".book-grid");
+        const actionLayout = await catalog.evaluate((grid) => {
+          const cards = [...grid.querySelectorAll(".book-card")];
+          const description = cards[0].querySelector("p:last-of-type");
+          const original = description.textContent;
+          try {
+            description.textContent = (original + " ").repeat(5);
+            return cards.map((card) => {
+              const box = card.getBoundingClientRect();
+              const read = card
+                .querySelector(".book-navigation .button")
+                .getBoundingClientRect();
+              const about = card
+                .querySelector(".book-navigation a:last-child")
+                .getBoundingClientRect();
+              const paragraph = card
+                .querySelector("p:last-of-type")
+                .getBoundingClientRect();
+              return {
+                y: box.top,
+                height: box.height,
+                read: read.top,
+                about: about.top,
+                gap: read.top - paragraph.bottom,
+              };
+            });
+          } finally {
+            description.textContent = original;
+          }
+        });
+        const [long, short] = actionLayout;
+        if (width > 700) {
+          assert.ok(Math.abs(long.y - short.y) <= 1);
+          assert.ok(
+            Math.abs(long.read - short.read) <= 1,
+            "Read aligns with uneven descriptions",
+          );
+          assert.ok(
+            Math.abs(long.about - short.about) <= 1,
+            "About aligns with uneven descriptions",
+          );
+        } else {
+          assert.ok(short.y > long.y);
+          assert.ok(
+            long.height > short.height + 40,
+            "Stacked cards retain natural height",
+          );
+          assert.ok(
+            Math.abs(long.gap - short.gap) <= 1,
+            "Stacked actions retain natural spacing",
+          );
+        }
+        if (label === "books") {
+          assert.equal(
+            await page
+              .getByRole("navigation", { name: "Primary navigation" })
+              .locator('[aria-current="page"]')
+              .innerText(),
+            "Books",
+          );
+        }
+        if (width <= 700) {
+          for (const link of await page
+            .locator(
+              ".site-header nav a, footer > a, .book-card .book-navigation a",
+            )
+            .all()) {
+            assert.ok(
+              (await link.boundingBox()).height >= 44,
+              "Mobile link target is at least 44px high",
+            );
+          }
+        }
         for (const book of ["al-isabah", "sahih-al-bukhari"]) {
           const read = page.locator(`.book-card a[href="/works/${book}/"]`);
           const about = page.locator(
@@ -193,6 +267,15 @@ try {
             ),
           );
         }
+      }
+      if (label === "site-about") {
+        assert.equal(
+          await page
+            .getByRole("navigation", { name: "Primary navigation" })
+            .locator('[aria-current="page"]')
+            .innerText(),
+          "About",
+        );
       }
       if (label === "overview") {
         assert.deepEqual(
@@ -301,7 +384,7 @@ try {
         );
       }
       await geometry(label);
-      if (label.endsWith("-about")) {
+      if (label === "bukhari-about" || label === "isabah-about") {
         await page.screenshot({
           path: `${output}/${width}-${label}-full.png`,
           fullPage: true,

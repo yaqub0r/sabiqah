@@ -65,12 +65,19 @@ export function CorpusCoverage() {
       );
   }, []);
 
+  const hasSeparatePassageCounts = summary?.volumes.some(
+    (volume) => volume.passageCount !== undefined,
+  );
   const volumes = useMemo(
     () =>
       summary?.volumes.map((volume) => {
         const sourceCount = volume.sourceItemCount ?? volume.itemCount;
         const volumeItems =
-          index?.items.filter((item) => item.volume === volume.number) ?? [];
+          index?.items.filter(
+            (item) =>
+              item.volume === volume.number &&
+              (!hasSeparatePassageCounts || item.kind === "entry"),
+          ) ?? [];
         const reviewedCount = volumeItems.filter(
           (item) => (reviews?.items[item.id]?.approvalCount ?? 0) > 0,
         ).length;
@@ -82,7 +89,7 @@ export function CorpusCoverage() {
           reviewPercent: coveragePercent(reviewedCount, volume.itemCount),
         };
       }) ?? [],
-    [index, reviews, summary],
+    [hasSeparatePassageCounts, index, reviews, summary],
   );
 
   if (error) return <p className="issue-banner">{error}</p>;
@@ -131,13 +138,22 @@ export function CorpusCoverage() {
                 {volume.reviewedCount.toLocaleString()} of{" "}
                 {volume.itemCount.toLocaleString()} translations
               </small>
-              <span className="coverage-meter review" aria-hidden="true">
+              <span
+                className="coverage-meter review"
+                role="progressbar"
+                aria-label={`Volume ${volume.number} human review`}
+                aria-valuenow={volume.reviewPercent}
+                aria-valuetext={`${volume.reviewedCount.toLocaleString("en-US")} of ${volume.itemCount.toLocaleString("en-US")} translations human reviewed`}
+              >
                 <span style={{ width: `${volume.reviewPercent}%` }} />
               </span>
             </span>
             {volume.itemCount > 0 ? (
               <span className="coverage-actions">
-                <a href={`${biographyRoot()}?volume=${volume.number}`}>
+                <a
+                  className="button"
+                  href={`${biographyRoot()}?volume=${volume.number}`}
+                >
                   Read volume
                 </a>
                 <a
