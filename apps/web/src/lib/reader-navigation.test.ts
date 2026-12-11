@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyReadingLocations,
   parseReviewCorpusIndex,
   projectReadingPages,
   type ReviewCorpusIndex,
@@ -65,6 +66,35 @@ describe("atomic reader navigation", () => {
       "entry-three",
     ]);
     expect(new Set(items.map((i) => i.sectionId)).size).toBe(2);
+  });
+  it("corrects a retained entry's page without changing where its bytes are fetched", () => {
+    const entry = listed("isabah-entry-00001537", 3, 1537);
+    const original = { ...index, items: [entry, ...index.items] };
+    const corrected = applyReadingLocations(
+      { ...original, readingPages: projectReadingPages(original.items) },
+      {
+        corpusId: original.corpusId,
+        locations: [
+          {
+            id: entry.id,
+            volume: 1,
+            printedPageStart: 619,
+            printedPageEnd: 619,
+          },
+        ],
+      },
+    );
+    const oldUrl = new URL("https://sabiqah.org/?volume=1&page=1");
+    expect(
+      windowItems(corrected, readReaderLocation(corrected, oldUrl)),
+    ).toEqual([]);
+    oldUrl.hash = entry.id;
+    const destination = readReaderLocation(corrected, oldUrl);
+    expect(destination).toMatchObject({ volume: 1, page: 619 });
+    expect(windowItems(corrected, destination)).toEqual([
+      { ...entry, printedPageStart: 619, printedPageEnd: 619 },
+    ]);
+    expect(entry.printedPageStart).toBe(3);
   });
   it("validates exported page membership, including reordered JSON properties", () => {
     const readingPages = projectReadingPages(index.items).map((p) => ({

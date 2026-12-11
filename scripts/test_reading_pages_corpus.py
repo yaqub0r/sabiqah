@@ -1,5 +1,5 @@
 import unittest
-from reading_pages import reading_pages
+from reading_pages import printed_page_bounds, reading_pages
 
 
 class ReadingPagesTest(unittest.TestCase):
@@ -12,6 +12,15 @@ class ReadingPagesTest(unittest.TestCase):
             {"volume": 1, "page": 26, "itemIds": ["second"]},
             {"volume": 2, "page": None, "itemIds": ["third"]}])
         self.assertEqual(items[0]["id"], "third")
+
+    def test_cross_volume_bounds_only_use_pages_in_the_entry_volume(self):
+        item = {"volume": 1, "segments": [{"pages": [
+            {"volume": 1, "printedPage": 619},
+            {"volume": 2, "printedPage": 3},
+        ]}]}
+        self.assertEqual(printed_page_bounds(item), (619, 619))
+        self.assertEqual(printed_page_bounds({**item, "volume": 2}), (3, 3))
+        self.assertEqual(printed_page_bounds({**item, "volume": 3}), (None, None))
 
     def test_many_records_on_one_page_have_no_copied_text(self):
         items = [{"id": f"item-{i}", "volume": 1, "sequence": i, "printedPageStart": 0,

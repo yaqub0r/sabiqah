@@ -21,10 +21,12 @@ import {
 } from "../lib/reader-navigation";
 import {
   biographyApi,
+  biographyEdition,
   biographyReturnTo,
   biographyRoot,
 } from "../lib/biography-edition";
 import {
+  applyReadingLocations,
   parseReviewCorpusIndex,
   parseReviewCorpusSection,
   normalizeHonorificSearch,
@@ -145,14 +147,29 @@ export function CorpusReader({ siteKey }: { siteKey?: string }) {
 
   useEffect(() => {
     let alive = true;
-    fetch(biographyApi("/api/corpus/al-isabah/index"), {
+    const indexRequest = fetch(biographyApi("/api/corpus/al-isabah/index"), {
       credentials: "same-origin",
-    })
-      .then(async (response) => {
-        if (!response.ok)
-          throw Error("The table of contents could not be loaded.");
-        return parseReviewCorpusIndex(await response.json());
-      })
+    }).then(async (response) => {
+      if (!response.ok)
+        throw Error("The table of contents could not be loaded.");
+      return parseReviewCorpusIndex(await response.json());
+    });
+    const locationsRequest = biographyEdition()
+      ? fetch(biographyApi("/api/corpus/al-isabah/reading-locations")).then(
+          async (response) => {
+            if (response.status === 404) return null;
+            if (!response.ok)
+              throw Error("The reading locations could not be loaded.");
+            return response.json() as Promise<
+              Parameters<typeof applyReadingLocations>[1]
+            >;
+          },
+        )
+      : Promise.resolve(null);
+    Promise.all([indexRequest, locationsRequest])
+      .then(([index, locations]) =>
+        locations ? applyReadingLocations(index, locations) : index,
+      )
       .then((next) => {
         if (alive) {
           setIndex(next);

@@ -11,6 +11,7 @@ import {
 import { prepareBukhari } from "./bukhari.mjs";
 import {
   backfillPhraseSearch,
+  backfillReadingLocations,
   current,
   select,
   stage,
@@ -104,10 +105,18 @@ if (action === "validate" && book && !bookSource) {
       result = (await current(bucket, book)).selection;
     else if (action === "select" && argument)
       result = await select(bucket, book, edition, argument);
-    else if (action === "index-search" && book === "al-isabah" && edition) {
+    else if (
+      (action === "index-search" || action === "index-pages") &&
+      book === "al-isabah" &&
+      edition
+    ) {
       const view = await loadBookEdition(bucket, book, edition);
       if (!view) throw Error("Edition must be admitted before indexing");
-      result = await backfillPhraseSearch(bucket, view.manifest, view.prefix);
+      const backfill =
+        action === "index-pages"
+          ? backfillReadingLocations
+          : backfillPhraseSearch;
+      result = await backfill(bucket, view.manifest, view.prefix);
     } else if (action === "import" && edition) {
       identifier.parse(edition);
       let candidate;
@@ -149,7 +158,7 @@ if (action === "validate" && book && !bookSource) {
       result = await stage(bucket, candidate);
     } else
       throw Error(
-        "Use validate DIRECTORY, status BOOK, import BOOK EDITION [DIRECTORY], select BOOK EDITION EXPECTED-REVISION, or index-search al-isabah EDITION",
+        "Use validate DIRECTORY, status BOOK, import BOOK EDITION [DIRECTORY], select BOOK EDITION EXPECTED-REVISION, index-search al-isabah EDITION, or index-pages al-isabah EDITION",
       );
     console.log(JSON.stringify(result, null, 2));
   } finally {

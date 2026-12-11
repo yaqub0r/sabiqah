@@ -11,6 +11,7 @@ import { cookie, json, parseCookies, safeReturnTo } from "./http";
 import {
   canReviewCorpus,
   corpusJson,
+  corpusReadingLocations,
   corpusObjectKey,
   resolveCorpusContext,
   MissingBiographyEdition,
@@ -129,6 +130,16 @@ export default {
           corpusObjectKey(corpus, "index"),
           corpus,
         );
+      }
+      if (
+        url.pathname === "/api/corpus/al-isabah/reading-locations" &&
+        request.method === "GET"
+      ) {
+        const corpus = await resolveCorpusContext(
+          env.REVIEW_CORPUS,
+          url.searchParams.get("edition") ?? undefined,
+        );
+        return corpusReadingLocations(env.REVIEW_CORPUS, corpus);
       }
       if (
         url.pathname === "/api/corpus/al-isabah/phrase-search" &&

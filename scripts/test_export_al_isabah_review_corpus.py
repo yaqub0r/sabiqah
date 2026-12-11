@@ -117,7 +117,7 @@ class ExportCorpusTests(unittest.TestCase):
                 {
                     "arabic": "restricted",
                     "english": "draft",
-                    "pages": [{"printedPage": 6}],
+                    "pages": [{"volume": 8, "printedPage": 6}, {"volume": 9, "printedPage": 3}],
                 }
             ],
             "unresolved": [{"category": "vocalization"}],

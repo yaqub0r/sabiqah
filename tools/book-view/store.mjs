@@ -1,3 +1,4 @@
+import { publishReadingLocations } from "./reading-locations.mjs";
 import { biographyFiles, validateBiography } from "./biography.mjs";
 import { publishPhraseSearch } from "./phrase-search.mjs";
 import {
@@ -89,6 +90,9 @@ export async function stage(bucket, candidate) {
         throw Error("Biography resource changed after validation");
       await immutable(bucket, prefix + "/" + name, bytes);
     }
+    await publishReadingLocations(m, prefix, readSection, (key, bytes) =>
+      immutable(bucket, key, bytes),
+    );
     await publishPhraseSearch(m, prefix, readSection, (key, bytes) =>
       immutable(bucket, key, bytes),
     );
@@ -120,6 +124,26 @@ export async function backfillPhraseSearch(bucket, manifest, prefix) {
   return {
     edition: manifest.edition,
     indexedSections: manifest.sections.length,
+  };
+}
+
+export async function backfillReadingLocations(bucket, manifest, prefix) {
+  if (manifest.formatVersion !== biographyFormat)
+    throw Error("Expected a verified biography edition");
+  const locations = await publishReadingLocations(
+    manifest,
+    prefix,
+    async (id, expected) => {
+      const object = await bucket.get(prefix + "/sections/" + id + ".json");
+      if (!object) throw Error("Missing biography section");
+      return readVerified(object, expected);
+    },
+    (key, bytes) => immutable(bucket, key, bytes),
+  );
+  return {
+    edition: manifest.edition,
+    auditedSections: manifest.sections.length,
+    locations,
   };
 }
 

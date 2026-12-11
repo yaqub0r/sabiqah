@@ -2,7 +2,7 @@
 """Ingest an Al-Isabah distribution into Sabiqah's immutable reader corpus."""
 
 from __future__ import annotations
-from reading_pages import reading_pages
+from reading_pages import printed_page_bounds, reading_pages
 
 import argparse
 import hashlib
@@ -301,7 +301,11 @@ def direct_item(
     for formula in record.get("formulas", []):
         formulas_by_record[formula["recordId"]].append(formula)
     result = []
-    first_page = record.get("pages", [{}])[0].get("page") if record.get("pages") else None
+    first_page = next(
+        (page["page"] for page in record.get("pages", [])
+         if page["volume"] == record["volume"] and page.get("page") is not None),
+        None,
+    )
     preceding = record.get("precedingMaterial", [])
     for offset, passage in enumerate(preceding):
         formulas = formulas_by_record.get(passage["id"], [])
@@ -431,13 +435,8 @@ def direct_item(
 
 def item_page(item: dict[str, Any]) -> int | None:
     explicit = item.pop("_navigationPage", None)
-    pages = [
-        page["printedPage"]
-        for segment in item.get("segments", [])
-        for page in segment.get("pages", [])
-        if page.get("printedPage") is not None
-    ]
-    return min(pages) if pages else explicit
+    start, _ = printed_page_bounds(item)
+    return start if start is not None else explicit
 
 
 def list_item(item: dict[str, Any], section_id: str, page: int | None) -> dict[str, Any]:
@@ -902,7 +901,7 @@ def ingest(
         fingerprint_items.append(fingerprint_item)
     candidate_fingerprint = digest_bytes(canonical_json({
         "schemaVersion": SCHEMA_VERSION,
-        "readingProjection": "atomic-page-references-1",
+        "readingProjection": "atomic-volume-page-references-2",
         "distributionManifestSha256": digest_file(distribution / "manifest.json"),
         "legacyBindings": legacy_binding_records,
         "cohorts": cohorts,
