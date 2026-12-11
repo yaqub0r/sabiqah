@@ -81,8 +81,10 @@ Both books use
 4. Return-to-reading navigation at the end.
 
 Below `64rem`, contents precedes the prose in normal document flow. At wider
-viewports it sits beside the first section in a `12rem` column with a `3rem`
-gap. It is not sticky, so enlarged text cannot create a trapped scroll area.
+viewports it sits to the right of the prose in a `12rem` column with a `3rem`
+gap. The compact Al-Isabah edition contents stays in view on tall desktop
+viewports. Preserve document scrolling and keep the contents reachable at
+enlarged text sizes.
 Keep the content column aligned with its header. Use a rule to separate major
 regions; headings and spacing are sufficient between ordinary prose sections.
 
@@ -116,6 +118,8 @@ Take a separate critique pass against these questions:
   Check for duplicate destinations in the same card. Confirm links navigate,
   buttons open panels or change settings, and prose and citation links remain
   visibly underlined. Tab through the rendered controls to check focus.
+- Stress-test catalog descriptions with different lengths. Read and About
+  should align across side-by-side cards, while stacked cards size to content.
 - Do long links, narrow widths, enlarged text, keyboard focus, and hover still work?
 
 Correct observed defects and recapture affected states. Record concrete findings

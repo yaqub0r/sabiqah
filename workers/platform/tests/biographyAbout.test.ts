@@ -21,6 +21,9 @@ function render(cohorts: ReturnType<typeof cohort>[], edition = manifest) {
 describe("biography About presentation", () => {
   it("shows current rights once, omits empty history and preserves old About fragments", () => {
     const html = render([cohort(false, 0), cohort(true, 3), cohort(false, 0)]);
+    expect(
+      document.querySelector(".biography-about .eyebrow")?.textContent?.trim(),
+    ).toBe(manifest.category);
     expect(document.querySelectorAll("h2")).toHaveLength(3);
     expect(document.querySelector("#source")?.textContent).toBe(
       "Current distribution",

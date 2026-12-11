@@ -5,8 +5,10 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 <BaseLayout title="Al-Isabah coverage dashboard">
   <section class="shell coverage-page">
-    <nav class="surface-navigation" aria-label="Al-Isabah pages">
-      <a href="/works/al-isabah/">← Return to the book</a>
+    <nav class="book-about-breadcrumb" aria-label="Breadcrumb">
+      <a href="/works/">All books</a><span aria-hidden="true">/</span>
+      <a href="/works/al-isabah/">Al-Isabah</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Coverage</span>
     </nav>
     <CorpusCoverage client:load />
   </section>
