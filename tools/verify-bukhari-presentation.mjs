@@ -384,6 +384,17 @@ try {
         );
       }
       await geometry(label);
+      if (width === 390 && (label === "home" || label === "site-about")) {
+        await page.setViewportSize({ width: 320, height });
+        await page.evaluate(() => {
+          document.documentElement.style.fontSize = "200%";
+        });
+        await geometry(`${label}-320-text-200`);
+        await page.evaluate(() =>
+          document.documentElement.style.removeProperty("font-size"),
+        );
+        await page.setViewportSize({ width, height });
+      }
       if (label === "bukhari-about" || label === "isabah-about") {
         await page.screenshot({
           path: `${output}/${width}-${label}-full.png`,

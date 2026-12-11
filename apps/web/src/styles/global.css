@@ -1424,7 +1424,14 @@ footer p {
 }
 
 @media (max-width: 720px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .hero,
+  .site-about,
+  .coverage-page {
+    overflow-wrap: anywhere;
+  }
   .entry-title,
   .bilingual-segment {
     grid-template-columns: 1fr;
