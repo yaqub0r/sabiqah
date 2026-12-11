@@ -1428,6 +1428,7 @@ footer p {
     grid-template-columns: minmax(0, 1fr);
   }
   .hero,
+  .book-grid > article.book-card,
   .site-about,
   .coverage-page {
     overflow-wrap: anywhere;
